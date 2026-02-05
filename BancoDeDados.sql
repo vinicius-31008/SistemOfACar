@@ -10,18 +10,18 @@ CREATE DATABASE sistemOfACar;
 
 USE sistemOfACar;
 
-CREATE TABLE Cliente (
-    IdCliente INT AUTO_INCREMENT PRIMARY KEY,
-    Nome VARCHAR(150) NOT NULL,
-    CPF VARCHAR(14) NOT NULL UNIQUE,
-    CNH VARCHAR(20) NOT NULL,
-    DataNascimento DATE,
-    Telefone VARCHAR(20),
-    Email VARCHAR(150),
-    Endereco VARCHAR(255),
-    Ativo BOOLEAN DEFAULT TRUE,
-    DataCadastro DATETIME DEFAULT CURRENT_TIMESTAMP
-);
+    CREATE TABLE Cliente (
+        IdCliente INT AUTO_INCREMENT PRIMARY KEY,
+        Nome VARCHAR(150) NOT NULL,
+        CPF VARCHAR(14) NOT NULL UNIQUE,
+        CNH VARCHAR(20) NOT NULL,
+        DataNascimento DATE,
+        Telefone VARCHAR(20),
+        Email VARCHAR(150),
+        Endereco VARCHAR(255),
+        Ativo BOOLEAN DEFAULT TRUE,
+        DataCadastro DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
 
 -- =========================
 -- TABELA: FUNCIONARIO
