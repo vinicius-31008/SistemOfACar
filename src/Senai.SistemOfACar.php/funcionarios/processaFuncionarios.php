@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>System Of a Car</title>
+        <link rel="stylesheet" href="../../Senai.SisteOfACar.css">
+    </head>
+    <body>
+        <div class="container">
+        <form method="post" action="../../Senai.SistemOfACar.html/gerente/inicialGerente.html">
+            <h1>Cadastro de cliente realizado!</h1>
+            <input type="submit" value="OK">
+        </form>
+    </div> 
+    </body>
+</html>
+
+<?php
+include "../conecta.php";
+$nome = $_POST["nome"];
+$telefone = $_POST["telefone"];
+$CPF = $_POST["cpf"];
+$cargo = $_POST["cargo"];
+$email = $_POST["email"];
+$dataAtual = date("Y-m-d H:i:s");
+
+$query = mysqli_query($conexao, "INSERT INTO funcionario (Nome, Telefone, CPF, Email, Cargo, DataAdmissao) 
+VALUES ('$nome', '$telefone', '$CPF', '$email', '$cargo', '$dataAtual');");
+mysqli_close($conexao);
+?>
