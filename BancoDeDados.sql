@@ -30,13 +30,32 @@ CREATE TABLE Funcionario (
     IdFuncionario INT AUTO_INCREMENT PRIMARY KEY,
     Nome VARCHAR(150) NOT NULL,
     CPF VARCHAR(14) NOT NULL UNIQUE,
+    Senha VARCHAR(20) NOT NULL UNIQUE,
     Cargo VARCHAR(100),
     Telefone VARCHAR(20),
     Email VARCHAR(150),
     Ativo BOOLEAN DEFAULT TRUE,
     DataAdmissao DATE
 );
-
+INSERT INTO Funcionario (
+    Nome, 
+    CPF, 
+    Senha, 
+    Cargo, 
+    Telefone, 
+    Email, 
+    Ativo, 
+    DataAdmissao
+) VALUES (
+    'Jair Messias Bolsonaro', 
+    '00050150101', -- This is the publicly cited format for his CPF
+    '123!',    -- Example password (plain text for now)
+    'Gerente', 
+    '(61) 99999-2022', 
+    'jair.bolsonaro@gmail.com', 
+    TRUE, 
+    '2023-01-01'
+);
 -- =========================
 -- TABELA: VEICULO
 -- =========================
@@ -49,7 +68,6 @@ CREATE TABLE Veiculo (
     Cor VARCHAR(50),
     Categoria VARCHAR(50),
     ValorDiaria DECIMAL(10,2) NOT NULL,
-    QuilometragemAtual INT DEFAULT 0,
     Status ENUM('Disponivel','Alugado','Manutencao') DEFAULT 'Disponivel',
     Ativo BOOLEAN DEFAULT TRUE
 );
@@ -82,7 +100,7 @@ CREATE TABLE Locacao (
     ValorFinal DECIMAL(10,2),
     CONSTRAINT FK_Locacao_Cliente FOREIGN KEY (IdCliente) REFERENCES Cliente(IdCliente),
     CONSTRAINT FK_Locacao_Funcionario FOREIGN KEY (IdFuncionario) REFERENCES Funcionario(IdFuncionario)
-);
+);  
 
 -- =========================
 -- TABELA: LOCACAO_VEICULO
@@ -92,24 +110,8 @@ CREATE TABLE LocacaoVeiculo (
     IdLocacao INT NOT NULL,
     IdVeiculo INT NOT NULL,
     ValorDiaria DECIMAL(10,2) NOT NULL,
-    KmInicial INT,
-    KmFinal INT,
     CONSTRAINT FK_LocacaoVeiculo_Locacao FOREIGN KEY (IdLocacao) REFERENCES Locacao(IdLocacao),
     CONSTRAINT FK_LocacaoVeiculo_Veiculo FOREIGN KEY (IdVeiculo) REFERENCES Veiculo(IdVeiculo)
-);
-
--- =========================
--- TABELA: AGENDAMENTO (RESERVA)
--- =========================
-CREATE TABLE Agendamento (
-    IdAgendamento INT AUTO_INCREMENT PRIMARY KEY,
-    IdCliente INT NOT NULL,
-    IdVeiculo INT NOT NULL,
-    DataInicio DATETIME NOT NULL,
-    DataFim DATETIME NOT NULL,
-    Status ENUM('Reservado','Convertido','Cancelado') DEFAULT 'Reservado',
-    CONSTRAINT FK_Agendamento_Cliente FOREIGN KEY (IdCliente) REFERENCES Cliente(IdCliente),
-    CONSTRAINT FK_Agendamento_Veiculo FOREIGN KEY (IdVeiculo) REFERENCES Veiculo(IdVeiculo)
 );
 
 -- =========================
