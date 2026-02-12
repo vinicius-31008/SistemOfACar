@@ -19,24 +19,31 @@
             $query = mysqli_query($conexao, "SELECT IdPromocao, Descricao, Tipo, Valor, DataInicio, DataFim, Ativa FROM promocao");
 
             echo ("<table border=1>");
-            echo ("<tr><th>Código</th><th>Descrição</th><th>Tipo</th><th>Valor</th><th>Data de inicio</th><th>Data de fim</th><th>Ativo</th></tr>");
+            echo ("<tr>
+            <th>Código</th>
+            <th>Descrição</th>
+            <th>Tipo</th>
+            <th>Valor</th>
+            <th>Data de inicio</th>
+            <th>Data de fim</th>
+            <th>Ativo</th></tr>");
 
             while ($saida = mysqli_fetch_array($query)) {
                 $codigo = $saida[0];
-                $nome = $saida[1];
-                $cpf = $saida[2];
-                $cargo = $saida[3];
-                $telefone = $saida[4];
-                $email = $saida[5];
+                $desc = $saida[1];
+                $tipo = $saida[2];
+                $valor = $saida[3];
+                $dataIni = $saida[4];
+                $dataFim = $saida[5];
                 $ativo = $saida[6];
 
                 echo ("<tr>");
-                echo ("<td><a href='funcionarioEspecifico.php?id=".$codigo."'>".$codigo."</a></td>");
-                echo ("<td>".$nome."</td>");
-                echo ("<td>".$cpf."</td>");
-                echo ("<td>".$cargo."</td>");
-                echo ("<td>".$telefone."</td>");
-                echo ("<td>".$email."</td>");
+                echo ("<td><a href='PromocaoEspecifica.php?id=".$codigo."'>".$codigo."</a></td>");
+                echo ("<td>".$desc."</td>");
+                echo ("<td>".$tipo."</td>");
+                echo ("<td>".$valor."</td>");
+                echo ("<td>".$dataIni."</td>");
+                echo ("<td>".$dataFim."</td>");
                 echo ("<td>".$ativo."</td>");
                 echo ("</tr>");
             }
