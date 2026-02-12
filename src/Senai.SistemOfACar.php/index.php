@@ -20,10 +20,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $cargo = $dados['Cargo'];
 
         if (strtolower($cargo) == "gerente") {
-            header("Location: ../Senai.SistemOfACar.html/gerente/inicialGerente.html");
+            header("Location: ../Senai.SistemOfACar.html/gerente/inicialGerente.php?cargo=$cpf");
             exit();
-        } else {
-            header("Location: ../Senai.SistemOfACar.html/funcionario/inicialFuncionario.html");
+        }elseif((strtolower($cargo) == "funcionario")){
+            header("Location: ../Senai.SistemOfACar.html/funcionario/inicialFuncionario.php?cargo=$cpf");
             exit();
         }
     } else {
