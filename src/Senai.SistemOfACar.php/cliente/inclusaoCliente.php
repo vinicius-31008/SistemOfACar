@@ -4,11 +4,12 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>inclusao</title>
+        <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css">
     </head>
     <body>
-        <h1>Conectado com sucesso</h1>
+        <h1>Voce foi cadastrado com sucesso</h1>
         <form method="POST" action="../../Senai.SistemOfACar.html/funcionario/inicialFuncionario.html">
-            <input type="submit" value="Sair">
+            <input type="submit" value="Voltar">
         </form>
     </body>
 </html>

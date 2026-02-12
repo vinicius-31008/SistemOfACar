@@ -95,3 +95,453 @@ body {
         transform: translateY(0);
     }
 }
+
+/* Reset básico */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: linear-gradient(135deg, #b30000, #ff4d4d);
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+/* Container do cadastro */
+#conteiner {
+    background: #ffffff;
+    width: 100%;
+    max-width: 450px;
+    padding: 35px 30px;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    animation: fadeIn 0.6s ease-in-out;
+}
+
+/* Título */
+#conteiner h1 {
+    text-align: center;
+    color: #b30000;
+    margin-bottom: 24px;
+}
+
+/* Inputs */
+#conteiner input[type="text"],
+#conteiner input[type="date"],
+#conteiner input[type="email"] {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 18px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+/* Efeito ao clicar */
+#conteiner input:focus {
+    outline: none;
+    border-color: #b30000;
+    box-shadow: 0 0 0 2px rgba(179, 0, 0, 0.15);
+}
+
+/* Botão */
+#conteiner input[type="submit"] {
+    width: 100%;
+    padding: 12px;
+    background: #b30000;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s, transform 0.1s;
+}
+
+/* Hover */
+#conteiner input[type="submit"]:hover {
+    background: #8f0000;
+}
+
+/* Clique */
+#conteiner input[type="submit"]:active {
+    transform: scale(0.98);
+}
+
+/* Responsivo */
+@media (max-width: 400px) {
+    #conteiner {
+        padding: 25px 20px;
+    }
+
+    #conteiner h1 {
+        font-size: 20px;
+    }
+}
+
+/* Animação */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Reset básico */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: linear-gradient(135deg, #b30000, #ff4d4d);
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Container principal */
+.container {
+    background: #ffffff;
+    width: 100%;
+    max-width: 420px;
+    padding: 35px 30px;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    animation: fadeIn 0.6s ease-in-out;
+    text-align: center;
+}
+
+/* Título */
+.container h1 {
+    color: #b30000;
+    margin-bottom: 25px;
+}
+
+/* Input de busca */
+.container input[type="text"] {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 18px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.container input[type="text"]:focus {
+    outline: none;
+    border-color: #b30000;
+    box-shadow: 0 0 0 2px rgba(179, 0, 0, 0.15);
+}
+
+/* Botão Consultar */
+.container input[type="submit"] {
+    width: 100%;
+    padding: 12px;
+    background: #b30000;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s, transform 0.1s;
+}
+
+.container input[type="submit"]:hover {
+    background: #8f0000;
+}
+
+.container input[type="submit"]:active {
+    transform: scale(0.98);
+}
+
+/* Botão Voltar */
+a button {
+    margin-top: 20px;
+    padding: 10px 25px;
+    background: #ffffff;
+    color: #b30000;
+    border: 2px solid #b30000;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+a button:hover {
+    background: #b30000;
+    color: #ffffff;
+}
+
+/* Animação */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsivo */
+@media (max-width: 400px) {
+    .container {
+        padding: 25px 20px;
+    }
+
+    .container h1 {
+        font-size: 20px;
+    }
+}
+
+    /* Reset básico */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: linear-gradient(135deg, #b30000, #ff4d4d);
+    margin: 0;
+    padding: 30px;
+    min-height: 100vh;
+}
+
+/* Container */
+.container {
+    background: #ffffff;
+    max-width: 1200px;
+    margin: auto;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    animation: fadeIn 0.6s ease-in-out;
+}
+
+/* Título */
+.container h1 {
+    text-align: center;
+    color: #b30000;
+    margin-bottom: 20px;
+}
+
+/* Botão voltar */
+form input[type="submit"] {
+    padding: 10px 20px;
+    background: #b30000;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-bottom: 20px;
+    transition: 0.3s;
+}
+
+form input[type="submit"]:hover {
+    background: #8f0000;
+}
+
+/* Tabela */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+/* Cabeçalho */
+th {
+    background-color: #b30000;
+    color: white;
+    padding: 12px;
+    text-align: center;
+}
+
+/* Células */
+td {
+    padding: 10px;
+    text-align: center;
+    border-bottom: 1px solid #ddd;
+}
+
+/* Linhas alternadas */
+tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+/* Hover na linha */
+tr:hover {
+    background-color: #ffe5e5;
+}
+
+/* Link do código */
+td a {
+    color: #b30000;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+td a:hover {
+    text-decoration: underline;
+}
+
+/* Responsivo */
+@media (max-width: 900px) {
+    table {
+        font-size: 12px;
+    }
+
+    th, td {
+        padding: 8px;
+    }
+}
+
+/* Animação */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Reset */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: linear-gradient(135deg, #b30000, #ff4d4d);
+    margin: 0;
+    padding: 30px;
+    min-height: 100vh;
+}
+
+/* Container */
+.container {
+    background: #ffffff;
+    max-width: 1200px;
+    margin: auto;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    animation: fadeIn 0.6s ease-in-out;
+}
+
+/* Título */
+.container h1 {
+    text-align: center;
+    color: #b30000;
+    margin-bottom: 25px;
+}
+
+/* Tabela */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+/* Cabeçalho */
+th {
+    background-color: #b30000;
+    color: white;
+    padding: 12px;
+    text-align: center;
+}
+
+/* Células */
+td {
+    padding: 8px;
+    text-align: center;
+    border-bottom: 1px solid #ddd;
+}
+
+/* Linhas alternadas */
+tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+/* Hover */
+tr:hover {
+    background-color: #ffe5e5;
+}
+
+/* Inputs dentro da tabela */
+td input[type="text"] {
+    width: 100%;
+    padding: 6px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 13px;
+    transition: 0.3s;
+}
+
+/* Focus */
+td input[type="text"]:focus {
+    outline: none;
+    border-color: #b30000;
+    box-shadow: 0 0 0 2px rgba(179, 0, 0, 0.15);
+}
+
+/* Botão OK */
+td input[type="submit"] {
+    padding: 6px 12px;
+    background-color: #b30000;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+td input[type="submit"]:hover {
+    background-color: #8f0000;
+    transform: scale(1.05);
+}
+
+/* Responsivo */
+@media (max-width: 900px) {
+    table {
+        font-size: 12px;
+    }
+
+    th, td {
+        padding: 6px;
+    }
+}
+
+/* Animação */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
