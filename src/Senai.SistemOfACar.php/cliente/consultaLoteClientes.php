@@ -22,21 +22,13 @@
 <body>
 
 <div class="container">
-    <form method="post" action="consulta.php">
-        <h1>Consulta de Clientes</h1>
-        <input type="submit" value="Voltar">
-    </form>
 
 <?php
 include "../conecta.php";
 
-$busca = $_POST["busca"];
-
 $query = mysqli_query(
     $conexao,
-    "SELECT IdCliente, Nome, CPF, Email, Endereco, Telefone, CNH, DataNascimento 
-     FROM Cliente 
-     WHERE Nome LIKE '%$busca%'"
+    "SELECT IdCliente, Nome, CPF, Email, Endereco, Telefone, CNH, DataNascimento FROM Cliente"
 );
 
 echo "<table>";
@@ -79,6 +71,8 @@ echo "</table>";
 mysqli_close($conexao);
 ?>
 </div>
+
+<a href="../../Senai.SistemOfACar.html/gerente/inicialGerente.html"><button>Voltar</button></a>
 
 </body>
 </html>

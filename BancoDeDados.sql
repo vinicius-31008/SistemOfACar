@@ -47,13 +47,13 @@ INSERT INTO Funcionario (
     Ativo, 
     DataAdmissao
 ) VALUES (
-    'Jair Messias Bolsonaro', 
-    '00050150101', -- This is the publicly cited format for his CPF
-    '123!',    -- Example password (plain text for now)
-    'Gerente', 
-    '(61) 99999-2022', 
-    'jair.bolsonaro@gmail.com', 
-    TRUE, 
+    'Jair Messias Bolsonaro',
+    '00050150101',
+    '123!',
+    'Gerente',
+    '(61) 99999-2022',
+    'jair.bolsonaro@gmail.com',
+    TRUE,
     '2023-01-01'
 );
 -- =========================

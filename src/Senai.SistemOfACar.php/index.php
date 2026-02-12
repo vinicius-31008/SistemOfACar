@@ -1,4 +1,4 @@
-<?php
+<?php 
 require_once("conecta.php");
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
@@ -6,7 +6,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $cpf = mysqli_real_escape_string($conexao, $_POST['usuario']);
     $senha = mysqli_real_escape_string($conexao, $_POST['senha']);
 
-    $sql = "SELECT * FROM Funcionario 
+    $sql = "SELECT Cargo FROM Funcionario 
             WHERE CPF = '$cpf'
             AND Senha = '$senha'
             AND Ativo = 1";
@@ -15,13 +15,19 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     if (mysqli_num_rows($resultado) > 0) {
 
-        header("Location: ../Senai.SistemOfACar.html/inicial/inicial.html");
-        exit();
+        // Busca os dados do usuário
+        $dados = mysqli_fetch_assoc($resultado);
+        $cargo = $dados['Cargo'];
 
+        if (strtolower($cargo) == "gerente") {
+            header("Location: ../Senai.SistemOfACar.html/gerente/inicialGerente.html");
+            exit();
+        } else {
+            header("Location: ../Senai.SistemOfACar.html/funcionario/inicialFuncionario.html");
+            exit();
+        }
     } else {
-
-        header("Location: ../Senai.SistemOfACar.html/index.html?erro=1");
-        exit();
+        echo "Usuário ou senha inválidos";
     }
 }
 ?>

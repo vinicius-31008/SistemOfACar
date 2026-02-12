@@ -27,7 +27,7 @@
                 include "../conecta.php";
 
                 $id = $_GET["id"];
-                $query = mysqli_query($conexao, "SELECT * FROM funcionario WHERE IdFuncionario = '$id'") or die("Erro1000");
+                $query = mysqli_query($conexao, "SELECT IdFuncionario, Nome, CPF, Cargo, Telefone, Email, Ativo, DataAdmissao FROM funcionario WHERE IdFuncionario = '$id'") or die("Erro1000");
 
                 while ($saida = mysqli_fetch_array($query)) {
                     $codigo = $saida[0];

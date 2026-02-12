@@ -15,7 +15,7 @@
 
         $query = mysqli_query($conexao, "DELETE FROM funcionario WHERE IdFuncionario = '$id'") or die("Erro na exclusão.");
 
-        echo "<h1>Cliente deletado com sucesso!</h1>";
+        echo "<h1>Funcionario deletado com sucesso!</h1>";
 
         mysqli_close($conexao);
         ?>
