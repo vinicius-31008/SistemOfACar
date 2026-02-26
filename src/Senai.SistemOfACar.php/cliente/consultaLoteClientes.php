@@ -15,9 +15,16 @@
 
         mysqli_close($conexao);
         ?>
-        </div><br>
 
-        <a href="../../Senai.SistemOfACar.html/gerente/inicialGerente.html"><button>Voltar</button></a>
 
-    </body>
+         <form action="../../Senai.SistemOfACar.html/gerente/inicialGerente.html">
+            <input type="submit" value="Voltar">
+        </form>
+    </div>
+
+  
+
+    
+
+</body>
 </html>

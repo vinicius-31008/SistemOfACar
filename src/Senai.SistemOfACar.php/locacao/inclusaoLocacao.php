@@ -4,6 +4,7 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>inclusao</title>
+        <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css">
     </head>
     <body>
         <h1>Conectado com sucesso</h1>

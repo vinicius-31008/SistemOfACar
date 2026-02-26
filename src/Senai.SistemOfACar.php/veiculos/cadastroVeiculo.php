@@ -48,6 +48,9 @@
 
             <input type="submit" value="Cadastrar Veículo">
         </form>
+        <form action="../../Senai.SistemOfACar.html/gerente/inicialGerente.html">
+                <input type="submit" value="Voltar">
+            </form>
     </div>
 
 </body>
