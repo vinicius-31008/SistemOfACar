@@ -1,84 +1,78 @@
 <!DOCTYPE html>
 <html lang="pt-br">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Consulta</title>
     <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css">
-    <style>
-        table {
-            border-collapse: collapse;
-            width: 100%;
-        }
-        th, td {
-            border: 1px solid black;
-            padding: 6px;
-        }
-        th {
-            background-color: #eee;
-        }
-    </style>
 </head>
+
 <body>
 
-<div class="container">
-    <form method="post" action="consulta.php">
-        <h1>Consulta de Clientes</h1>
-        <input type="submit" value="Voltar">
-    </form>
+    <div class="container">
 
-<?php
-include "../conecta.php";
+        <h1>Busca de Clientes</h1>
 
-$busca = $_POST["busca"];
+        <p>Para poder acessar mais funções clique no código específico de cada cliente</p>
 
-$query = mysqli_query(
-    $conexao,
-    "SELECT IdCliente, Nome, CPF, Email, Endereco, Telefone, CNH, DataNascimento 
-     FROM Cliente 
-     WHERE Nome LIKE '%$busca%'"
-);
+        <?php
+        include "../conecta.php";
 
-echo "<table>";
-echo "<tr>
-        <th>Código</th>
-        <th>Nome</th>
-        <th>Telefone</th>
-        <th>CPF</th>
-        <th>CNH</th>
-        <th>Endereço</th>
-        <th>Email</th>
-        <th>Data de Nascimento</th>
-      </tr>";
+        $query = mysqli_query(
+            $conexao,
+            "SELECT IdCliente, Nome, CPF, Email, Endereco, Telefone, CNH, DataNascimento FROM Cliente"
+        );
 
-while ($saida = mysqli_fetch_array($query)) {
+        echo "<table>";
+        echo "<tr>
+                <th>Código</th>
+                <th>Nome</th>
+                <th>Telefone</th>
+                <th>CPF</th>
+                <th>Email</th>
+                <th>Data de Nascimento</th>
+                <th>CNH</th>
+                <th>Endereço</th>
+            </tr>";
 
-    $codigo   = $saida[0]; // IdCliente
-    $nome     = $saida[1]; // Nome
-    $cpf      = $saida[2]; // CPF
-    $cnh      = $saida[3]; // CNH
-    $dataNasc = $saida[4]; // DataNascimento
-    $telefone = $saida[5]; // Telefone
-    $email    = $saida[6]; // Email
-    $endereco = $saida[7]; // Endereco
+        while ($saida = mysqli_fetch_array($query)) {
 
-    echo "<tr>";
-    echo "<td><a href='consultaEscolhaCliente.php?id=$codigo'>$codigo</a></td>";
-    echo "<td>$nome</td>";
-    echo "<td>$telefone</td>";
-    echo "<td>$cpf</td>";
-    echo "<td>$email</td>";
-    echo "<td>$dataNasc</td>";
-    echo "<td>$cnh</td>";
-    echo "<td>$endereco</td>";
-    echo "</tr>";
-}
+            $codigo   = $saida[0];
+            $nome     = $saida[1];
+            $cpf      = $saida[2];
+            $email    = $saida[3];
+            $endereco = $saida[4];
+            $telefone = $saida[5];
+            $cnh      = $saida[6];
+            $dataNasc = $saida[7];
 
-echo "</table>";
+            echo "<tr>";
+            echo "<td><a href='consultaEscolhaCliente.php?id=$codigo'>$codigo</a></td>";
+            echo "<td>$nome</td>";
+            echo "<td>$telefone</td>";
+            echo "<td>$cpf</td>";
+            echo "<td>$email</td>";
+            echo "<td>$dataNasc</td>";
+            echo "<td>$cnh</td>";
+            echo "<td>$endereco</td>";
+            echo "</tr>";
+        }
 
-mysqli_close($conexao);
-?>
-</div>
+        echo "</table>";
+
+        mysqli_close($conexao);
+        ?>
+
+
+         <form action="../../Senai.SistemOfACar.html/gerente/inicialGerente.html">
+            <input type="submit" value="Voltar">
+        </form>
+    </div>
+
+  
+
+    
 
 </body>
 </html>
