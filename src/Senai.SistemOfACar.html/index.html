@@ -1,29 +1,36 @@
 <!DOCTYPE html>
 <html lang="pt-br">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>System Of a Car</title>
-        <link rel="stylesheet" href="../Senai.SistemOfACar.css/style.css">
-    </head>
-    <body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Of a Car</title>
+    <link rel="stylesheet" href="../Senai.SistemOfACar.css/style.css">
+</head>
+<body>
 
-        <div class="container">
+    <div class="container">
 
-            <h2>Login</h2>
-            <form method="post" action="../Senai.SistemOfACar.php/index.php">
+        <h2>Login</h2>
+        <form method="post" action="../Senai.SistemOfACar.html/login.php">
 
-                <label for="usuario">Usuário</label>
-                <input type="text" id="usuario" name="usuario" required>
+            <label for="usuario">Usuário</label>
+            <input type="text" id="usuario" name="usuario" required>
 
-                <label for="senha">Senha</label>
-                <input type="password" id="senha" name="senha" required>
+            <label for="senha">Senha</label>
+            <input type="password" id="senha" name="senha" required>
 
-                <button type="submit">Entrar</button>
+            <label for="tipo">Tipo de acesso</label>
+            <select name="tipo" id="tipo" required>
+                <option value="">Selecione</option>
+                <option value="Funcionario">Funcionário</option>
+                <option value="Gerente">Gerente</option>
+            </select>
 
-            </form>
+            <button type="submit">Entrar</button>
 
-        </div>
-        
-    </body>
+        </form>
+
+    </div>
+
+</body>
 </html>

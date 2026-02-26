@@ -55,6 +55,7 @@
             mysqli_close($conexao);
             ?>
         </table>
+        <a href="consultaLoteClientes.php"><button>Voltar</button></a>
     </div>
 </body>
 </html>
