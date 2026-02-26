@@ -16,7 +16,7 @@
             <?php
             include "../conecta.php";
 
-            $query = mysqli_query($conexao, "SELECT * FROM funcionario");
+            $query = mysqli_query($conexao, "SELECT IdFuncionario, Nome, CPF, Cargo, Telefone, Email, Ativo, DataAdmissao FROM funcionario");
 
             echo ("<table border=1>");
             echo ("<tr><th>Código</th><th>Nome</th><th>CPF</th><th>Cargo</th><th>Telefone</th><th>Email</th><th>Ativo</th><th>Data de admissão</th></tr>");
