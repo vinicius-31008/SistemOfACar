@@ -8,7 +8,7 @@
     </head>
     <body>
         <h1>Conectado com sucesso</h1>
-        <form method="POST" action="cadastroLocacao.php">
+        <form method="POST" action="../../Senai.SistemOfACar.html/gerente/incialGerente.php">
             <input type="submit" value="Sair">
         </form>
     </body>
