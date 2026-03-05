@@ -20,6 +20,9 @@
                 <label for="cpf">CPF:</label>
                 <input type="text" name="cpf" required>
 
+                <label for="pass">password:</label>
+                <input type="text" name="pass" require>
+
                 <label for="email">Telefone:</label>
                 <input type="text" name="telefone" required>
 
