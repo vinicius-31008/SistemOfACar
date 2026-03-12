@@ -8,7 +8,7 @@
     </head>
     <body>
         <div class="container">
-        <form method="post" action="../../Senai.SistemOfACar.html/gerente/inicialGerente.html">
+        <form method="post" action="../../Senai.SistemOfACar.html/gerente/inicialGerente.php">
             <h1>Cadastro do funcionario realizado!</h1>
             <input type="submit" value="OK">
         </form>

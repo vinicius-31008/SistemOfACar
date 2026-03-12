@@ -47,7 +47,7 @@
             mysqli_close($conexao);
             ?><br>
 
-            <form method="post" action="../../Senai.SistemOfACar.html/gerente/inicialGerente.html">
+            <form method="post" action="../../Senai.SistemOfACar.html/gerente/inicialGerente.php">
                 <input type="submit" value="Voltar">
             </form>
         </div>

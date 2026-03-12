@@ -14,7 +14,7 @@
             <input type="text" id="busca_cliente" name="busca" placeholder="Buscar...">
             <input type="submit" value="Consultar">
         </form>
-         <form action="../../Senai.SistemOfACar.html/gerente/inicialGerente.html">
+         <form action="../../Senai.SistemOfACar.html/gerente/inicialGerente.php">
             <input type="submit" value="Voltar">
         </form>
     </div>
