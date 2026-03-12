@@ -1,4 +1,4 @@
-
+ <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css">
 <?php
 session_start();
 require_once '../../Senai.SistemOfACar.php/conecta.php';
@@ -41,11 +41,22 @@ $_SESSION['nome'] = $dados['Nome'];
     </head>
     <body>
 
-        <a href="cadastroCliente.php"><button>cadastro de cliente</button></a>
-        <a href="buscaCliente.php"><button>busca de cliente</button></a>
+        <a href="../../Senai.SistemOfACar.php/funcionarios/cadastroFuncionario.php"><button>Cadastro de Funcionário</button></a>
+        <a href="../../Senai.SistemOfACar.php/funcionarios/buscarFuncionario.php"><button>Busca de Funcionário</button></a>
 
-        <a href="cadastroLocacao.php"><button>cadastro de locação</button></a>
-        <a href="buscaLocacao.php"><button>busca de locação</button></a>
+        <a href="../../Senai.SistemOfACar.php/cliente/cadastroCliente.php"><button>Cadastro de Cliente</button></a>
+        <a href="../../Senai.SistemOfACar.php/cliente/consultaLoteClientes.php"><button>Busca de Cliente</button></a>
+
+        <a href="../../Senai.SistemOfACar.php/veiculos/cadastroVeiculo.php"><button>Cadastro de Veículos</button></a>
+        <a href="../../Senai.SistemOfACar.php/veiculos/buscarVeiculo.php"><button>Busca de Veículos</button></a>
+
+        <a href="../../Senai.SistemOfACar.php/locacao/cadastroLocacao.php"><button>Cadastro de Locação</button></a>
+        <a href="../../Senai.SistemOfACar.php/locacao/consultaLocacao.php"><button>Busca de Locação</button></a>
+
+        <a href="../../Senai.SistemOfACar.php/promocoes/cadastroPromocoes.php"><button>Cadastro de Promoção</button></a>
+        <a href="../../Senai.SistemOfACar.php/promocoes/buscarPromocoes.php"><button>Busca de Promoção</button></a>
+
+        
             
     </body>
 </html>

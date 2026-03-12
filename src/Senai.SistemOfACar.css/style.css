@@ -1055,3 +1055,93 @@ body {
 .sucesso-container input[type="submit"] {
     width: 150px;
 }
+
+/* Select do login (tipo de acesso) */
+.container select {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 18px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+    background-color: #ffffff;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+/* Focus do select */
+.container select:focus {
+    outline: none;
+    border-color: #b30000;
+    box-shadow: 0 0 0 2px rgba(179, 0, 0, 0.15);
+}
+
+/* Página de menu do gerente */
+body:has(a[href="cadastroCliente.php"]) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+/* Container automático para os botões */
+body:has(a[href="cadastroCliente.php"]) {
+    gap: 20px;
+}
+
+/* Organização dos botões */
+body:has(a[href="cadastroCliente.php"]) a {
+    text-decoration: none;
+}
+
+/* Botões do menu */
+body:has(a[href="cadastroCliente.php"]) button {
+    width: 260px;
+    padding: 16px;
+    margin: 10px;
+    background: #b30000;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+/* Hover */
+body:has(a[href="cadastroCliente.php"]) button:hover {
+    background: #8f0000;
+    transform: translateY(-3px);
+}
+
+/* Clique */
+body:has(a[href="cadastroCliente.php"]) button:active {
+    transform: scale(0.97);
+}
+
+/* Botões do menu do gerente em branco */
+body:has(a[href="cadastroCliente.php"]) button {
+    width: 260px;
+    padding: 16px;
+    margin: 10px;
+    background: #ffffff;
+    color: #b30000;
+    border: 2px solid #b30000;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+/* Hover */
+body:has(a[href="cadastroCliente.php"]) button:hover {
+    background: #b30000;
+    color: #ffffff;
+    transform: translateY(-3px);
+}
+
+/* Clique */
+body:has(a[href="cadastroCliente.php"]) button:active {
+    transform: scale(0.97);
+}

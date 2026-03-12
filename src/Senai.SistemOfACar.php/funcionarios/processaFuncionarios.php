@@ -9,7 +9,7 @@
     <body>
         <div class="container">
         <form method="post" action="../../Senai.SistemOfACar.html/gerente/inicialGerente.html">
-            <h1>Cadastro de cliente realizado!</h1>
+            <h1>Cadastro do funcionario realizado!</h1>
             <input type="submit" value="OK">
         </form>
     </div> 
