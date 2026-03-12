@@ -1,0 +1,11 @@
+CREATE TABLE Funcionario (
+    IdFuncionario INT AUTO_INCREMENT PRIMARY KEY,
+    Nome VARCHAR(150) NOT NULL,
+    CPF VARCHAR(14) NOT NULL UNIQUE,
+    Senha VARCHAR(20) NOT NULL UNIQUE,
+    Cargo VARCHAR(100),
+    Telefone VARCHAR(20),
+    Email VARCHAR(150),
+    Ativo BOOLEAN DEFAULT TRUE,
+    DataAdmissao DATE
+);
