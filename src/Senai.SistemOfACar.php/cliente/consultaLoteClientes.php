@@ -1,14 +1,55 @@
 <!DOCTYPE html>
 <html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Consulta</title>
-    <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css">
-</head>
-<body>
-    <form action="../../Senai.SistemOfACar.html/gerente/inicialGerente.html">
-            <input type="submit" value="Voltar">
-    </form>
-</body>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>System Of a Car</title>
+        <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css">
+    </head>
+    <body>
+        <div class="container">
+
+            <h1>Busca de Funcionarios</h1>
+
+            <p>Para poder acessar mais funções clique no codigo especifico de cada cliente</p>
+
+            <?php
+            include "../conecta.php";
+
+            $query = mysqli_query($conexao, "SELECT IdCliente, Nome, CPF, CNH, DataNascimento, Telefone, Email, Endereco FROM cliente");
+
+            echo ("<table border=1>");
+            echo ("<tr><th>Código</th><th>Nome</th><th>CPF</th><th>CNH</th><th>DataNasc</th><th>Telefone</th><th>Email</th><th>Endereço</th></tr>");
+
+            while ($saida = mysqli_fetch_array($query)) {
+                $codigo = $saida[0];
+                $nome = $saida[1];
+                $cpf = $saida[2];
+                $cnh = $saida[3];
+                $datanasc = $saida[4];
+                $telefone = $saida[5];
+                $email = $saida[6];
+                $endereco = $saida[7];
+
+                echo ("<tr>");
+                echo ("<td><a href='funcionarioEspecifico.php?id=".$codigo."'>".$codigo."</a></td>");
+                echo ("<td>".$nome."</td>");
+                echo ("<td>".$cpf."</td>");
+                echo ("<td>".$cnh."</td>");
+                echo ("<td>".$datanasc."</td>");
+                echo ("<td>".$telefone."</td>");
+                echo ("<td>".$email."</td>");
+                echo ("<td>".$endereco."</td>");
+                echo ("</tr>");
+            }
+
+            echo ("</table>");
+            mysqli_close($conexao);
+            ?><br>
+
+            <form method="post" action="../../Senai.SistemOfACar.html/gerente/inicialGerente.php">
+                <input type="submit" value="Voltar">
+            </form>
+        </div>
+    </body>
 </html>
