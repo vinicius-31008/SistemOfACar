@@ -1,0 +1,9 @@
+CREATE TABLE AlertaAtraso (
+    IdAlerta INT AUTO_INCREMENT PRIMARY KEY,
+    IdLocacao INT NOT NULL,
+    DataAlerta DATETIME DEFAULT CURRENT_TIMESTAMP,
+    Visualizado BOOLEAN DEFAULT FALSE,
+
+    CONSTRAINT FK_Alerta_Locacao
+        FOREIGN KEY (IdLocacao) REFERENCES Locacao(IdLocacao)
+);

@@ -21,6 +21,7 @@ include "../conecta.php";
 $nome = $_POST["nome"];
 $telefone = $_POST["telefone"];
 $CPF = $_POST["cpf"];
+$senha = $_post['senha']
 $cargo = $_POST["cargo"];
 $email = $_POST["email"];
 $dataAtual = date("Y-m-d H:i:s");

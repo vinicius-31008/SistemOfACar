@@ -1,0 +1,6 @@
+CREATE TABLE Seguro (
+    IdSeguro INT AUTO_INCREMENT PRIMARY KEY,
+    Nome VARCHAR(100) NOT NULL,
+    Descricao VARCHAR(255),
+    ValorDiaria DECIMAL(10,2) NOT NULL
+);
