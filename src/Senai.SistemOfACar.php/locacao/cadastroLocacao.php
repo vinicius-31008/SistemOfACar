@@ -32,7 +32,7 @@
 
         </form>
         <br>
-        <form action="../../Senai.SistemOfACar.html/gerente/inicialGerente.html">
+        <form action="../../Senai.SistemOfACar.html/funcionario/inicialFuncionario.html">
             <input type="submit" value="Voltar">
         </form>
     </div>

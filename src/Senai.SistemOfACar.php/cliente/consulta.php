@@ -15,7 +15,9 @@
         </form>
     </div>
     
-    <a href="cadastros_adm_clientes.php"><button>Voltar</button></a>
-
+    <form action="../../Senai.SistemOfACar.html/funcionario/inicialFuncionario.html">
+        <input type="submit" value="Voltar">
+    </form>
+        
     </body>
 </html>
