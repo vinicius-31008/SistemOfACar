@@ -1,1155 +1,330 @@
-/* Reset básico */
-* {
-	box-sizing: border-box;
+/* ============================================================
+   SYSTEM OF A CAR — Stylesheet
+   Organização: variáveis → reset → base → layout → componentes
+   ============================================================ */
+
+
+/* ------------------------------------------------------------
+   1. VARIÁVEIS (Design Tokens)
+   ------------------------------------------------------------ */
+:root {
+    --color-primary:      #b30000;
+    --color-primary-dark: #8f0000;
+
+    --color-bg-gradient:  linear-gradient(135deg, #b30000, #ff4d4d);
+    --color-surface:      #ffffff;
+    --color-surface-alt:  #f9f9f9;
+    --color-border:       #ddd;
+    --color-border-input: #ccc;
+
+    --color-text:         #333;
+    --color-text-muted:   #555;
+    --color-row-hover:    #ffe5e5;
+
+    --radius-sm:   6px;
+    --radius-md:   8px;
+    --radius-lg:   12px;
+    --radius-xl:   20px;
+
+    --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.2);
+    --transition:  0.3s ease;
+
+    --font-base: 'Segoe UI', Arial, Helvetica, sans-serif;
 }
 
+
+/* ------------------------------------------------------------
+   2. RESET
+   ------------------------------------------------------------ */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+
+/* ------------------------------------------------------------
+   3. BASE
+   ------------------------------------------------------------ */
 body {
-	font-family: Arial, Helvetica, sans-serif;
-	background: linear-gradient(135deg, #b30000, #ff4d4d);
-	min-height: 100vh;
-	margin: 0;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	padding: 20px;
+    font-family: var(--font-base);
+    background: var(--color-bg-gradient);
+    min-height: 100vh;
+    padding: 30px;
 }
 
-/* Container do login */
-.container {
-	background: #ffffff;
-	width: 100%;
-	max-width: 380px;
-	padding: 32px 28px;
-	border-radius: 12px;
-	box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
-	animation: fadeIn 0.6s ease-in-out;
+h1,
+h2 {
+    color: var(--color-primary);
 }
 
-.container h2 {
-	text-align: center;
-	color: #b30000;
-	margin-bottom: 24px;
-}
-
-.container label {
-	display: block;
-	font-weight: bold;
-	color: #333;
-	margin-bottom: 6px;
-}
-
-.container input {
-	width: 100%;
-	padding: 12px;
-	margin-bottom: 18px;
-	border: 1px solid #ccc;
-	border-radius: 6px;
-	font-size: 15px;
-	transition: border-color 0.3s, box-shadow 0.3s;
-}
-
-.container input:focus {
-	outline: none;
-	border-color: #b30000;
-	box-shadow: 0 0 0 2px rgba(179, 0, 0, 0.15);
-}
-
-.container button {
-	width: 100%;
-	padding: 12px;
-	background: #b30000;
-	color: #ffffff;
-	border: none;
-	border-radius: 6px;
-	font-size: 16px;
-	font-weight: bold;
-	cursor: pointer;
-	transition: background 0.3s, transform 0.1s;
-}
-
-.container button:hover {
-	background: #8f0000;
-}
-
-.container button:active {
-	transform: scale(0.98);
-}
-
-@media (max-width: 360px) {
-	.login-container {
-		padding: 24px 18px;
-	}
-
-	.login-container h2 {
-		font-size: 20px;
-	}
-}
-
-@keyframes fadeIn {
-	from {
-		opacity: 0;
-		transform: translateY(10px);
-	}
-
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
-}
-
-/* Reset básico */
-* {
-	box-sizing: border-box;
-}
-
-body {
-	font-family: Arial, Helvetica, sans-serif;
-	background: linear-gradient(135deg, #b30000, #ff4d4d);
-	min-height: 100vh;
-	margin: 0;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	padding: 20px;
-}
-
-/* Container do cadastro */
-#conteiner {
-	background: #ffffff;
-	width: 100%;
-	max-width: 450px;
-	padding: 35px 30px;
-	border-radius: 12px;
-	box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
-	animation: fadeIn 0.6s ease-in-out;
-}
-
-/* Título */
-#conteiner h1 {
-	text-align: center;
-	color: #b30000;
-	margin-bottom: 24px;
-}
-
-/* Inputs */
-#conteiner input[type="text"],
-#conteiner input[type="date"],
-#conteiner input[type="email"] {
-	width: 100%;
-	padding: 12px;
-	margin-bottom: 18px;
-	border: 1px solid #ccc;
-	border-radius: 6px;
-	font-size: 15px;
-	transition: border-color 0.3s, box-shadow 0.3s;
-}
-
-/* Efeito ao clicar */
-#conteiner input:focus {
-	outline: none;
-	border-color: #b30000;
-	box-shadow: 0 0 0 2px rgba(179, 0, 0, 0.15);
-}
-
-/* Botão */
-#conteiner input[type="submit"] {
-	width: 100%;
-	padding: 12px;
-	background: #b30000;
-	color: #ffffff;
-	border: none;
-	border-radius: 6px;
-	font-size: 16px;
-	font-weight: bold;
-	cursor: pointer;
-	transition: background 0.3s, transform 0.1s;
-}
-
-/* Hover */
-#conteiner input[type="submit"]:hover {
-	background: #8f0000;
-}
-
-/* Clique */
-#conteiner input[type="submit"]:active {
-	transform: scale(0.98);
-}
-
-/* Responsivo */
-@media (max-width: 400px) {
-	#conteiner {
-		padding: 25px 20px;
-	}
-
-	#conteiner h1 {
-		font-size: 20px;
-	}
-}
-
-/* Animação */
-@keyframes fadeIn {
-	from {
-		opacity: 0;
-		transform: translateY(10px);
-	}
-
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
-}
-
-/* Reset básico */
-* {
-	box-sizing: border-box;
-}
-
-body {
-	font-family: Arial, Helvetica, sans-serif;
-	background: linear-gradient(135deg, #b30000, #ff4d4d);
-	min-height: 100vh;
-	margin: 0;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-}
-
-/* Container principal */
-.container {
-	background: #ffffff;
-	width: 100%;
-	max-width: 420px;
-	padding: 35px 30px;
-	border-radius: 12px;
-	box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
-	animation: fadeIn 0.6s ease-in-out;
-	text-align: center;
-}
-
-/* Título */
-.container h1 {
-	color: #b30000;
-	margin-bottom: 25px;
-}
-
-/* Input de busca */
-.container input[type="text"] {
-	width: 100%;
-	padding: 12px;
-	margin-bottom: 18px;
-	border: 1px solid #ccc;
-	border-radius: 6px;
-	font-size: 15px;
-	transition: border-color 0.3s, box-shadow 0.3s;
-}
-
-.container input[type="text"]:focus {
-	outline: none;
-	border-color: #b30000;
-	box-shadow: 0 0 0 2px rgba(179, 0, 0, 0.15);
-}
-
-/* Botão Consultar */
-.container input[type="submit"] {
-	width: 100%;
-	padding: 12px;
-	background: #b30000;
-	color: #ffffff;
-	border: none;
-	border-radius: 6px;
-	font-size: 16px;
-	font-weight: bold;
-	cursor: pointer;
-	transition: background 0.3s, transform 0.1s;
-}
-
-.container input[type="submit"]:hover {
-	background: #8f0000;
-}
-
-.container input[type="submit"]:active {
-	transform: scale(0.98);
-}
-
-/* Botão Voltar */
-a button {
-	margin-top: 20px;
-	padding: 10px 25px;
-	background: #ffffff;
-	color: #b30000;
-	border: 2px solid #b30000;
-	border-radius: 6px;
-	font-weight: bold;
-	cursor: pointer;
-	transition: 0.3s;
-}
-
-a button:hover {
-	background: #b30000;
-	color: #ffffff;
-}
-
-/* Animação */
-@keyframes fadeIn {
-	from {
-		opacity: 0;
-		transform: translateY(10px);
-	}
-
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
-}
-
-/* Responsivo */
-@media (max-width: 400px) {
-	.container {
-		padding: 25px 20px;
-	}
-
-	.container h1 {
-		font-size: 20px;
-	}
-}
-
-/* Reset básico */
-* {
-	box-sizing: border-box;
-}
-
-body {
-	font-family: Arial, Helvetica, sans-serif;
-	background: linear-gradient(135deg, #b30000, #ff4d4d);
-	margin: 0;
-	padding: 30px;
-	min-height: 100vh;
-}
-
-/* Container */
-.container {
-	background: #ffffff;
-	max-width: 1200px;
-	margin: auto;
-	padding: 30px;
-	border-radius: 12px;
-	box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
-	animation: fadeIn 0.6s ease-in-out;
-}
-
-/* Título */
-.container h1 {
-	text-align: center;
-	color: #b30000;
-	margin-bottom: 20px;
-}
-
-/* Botão voltar */
-form input[type="submit"] {
-	padding: 10px 20px;
-	background: #b30000;
-	color: #ffffff;
-	border: none;
-	border-radius: 6px;
-	font-weight: bold;
-	cursor: pointer;
-	margin-bottom: 20px;
-	transition: 0.3s;
-}
-
-form input[type="submit"]:hover {
-	background: #8f0000;
-}
-
-/* Tabela */
-table {
-	width: 100%;
-	border-collapse: collapse;
-	font-size: 14px;
-}
-
-/* Cabeçalho */
-th {
-	background-color: #b30000;
-	color: white;
-	padding: 12px;
-	text-align: center;
-}
-
-/* Células */
-td {
-	padding: 10px;
-	text-align: center;
-	border-bottom: 1px solid #ddd;
-}
-
-/* Linhas alternadas */
-tr:nth-child(even) {
-	background-color: #f9f9f9;
-}
-
-/* Hover na linha */
-tr:hover {
-	background-color: #ffe5e5;
-}
-
-/* Link do código */
-td a {
-	color: #b30000;
-	font-weight: bold;
-	text-decoration: none;
-}
-
-td a:hover {
-	text-decoration: underline;
-}
-
-/* Responsivo */
-@media (max-width: 900px) {
-	table {
-		font-size: 12px;
-	}
-
-	th,
-	td {
-		padding: 8px;
-	}
-}
-
-/* Animação */
-@keyframes fadeIn {
-	from {
-		opacity: 0;
-		transform: translateY(10px);
-	}
-
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
-}
-
-/* Reset */
-* {
-	box-sizing: border-box;
-}
-
-body {
-	font-family: Arial, Helvetica, sans-serif;
-	background: linear-gradient(135deg, #b30000, #ff4d4d);
-	margin: 0;
-	padding: 30px;
-	min-height: 100vh;
-}
-
-/* Container */
-.container {
-	background: #ffffff;
-	max-width: 1200px;
-	margin: auto;
-	padding: 30px;
-	border-radius: 12px;
-	box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
-	animation: fadeIn 0.6s ease-in-out;
-}
-
-/* Título */
-.container h1 {
-	text-align: center;
-	color: #b30000;
-	margin-bottom: 25px;
-}
-
-/* Tabela */
-table {
-	width: 100%;
-	border-collapse: collapse;
-	font-size: 14px;
-}
-
-/* Cabeçalho */
-th {
-	background-color: #b30000;
-	color: white;
-	padding: 12px;
-	text-align: center;
-}
-
-/* Células */
-td {
-	padding: 8px;
-	text-align: center;
-	border-bottom: 1px solid #ddd;
-}
-
-/* Linhas alternadas */
-tr:nth-child(even) {
-	background-color: #f9f9f9;
-}
-
-/* Hover */
-tr:hover {
-	background-color: #ffe5e5;
-}
-
-/* Inputs dentro da tabela */
-td input[type="text"] {
-	width: 100%;
-	padding: 6px;
-	border: 1px solid #ccc;
-	border-radius: 5px;
-	font-size: 13px;
-	transition: 0.3s;
-}
-
-/* Focus */
-td input[type="text"]:focus {
-	outline: none;
-	border-color: #b30000;
-	box-shadow: 0 0 0 2px rgba(179, 0, 0, 0.15);
-}
-
-/* Botão OK */
-td input[type="submit"] {
-	padding: 6px 12px;
-	background-color: #b30000;
-	color: white;
-	border: none;
-	border-radius: 5px;
-	font-weight: bold;
-	cursor: pointer;
-	transition: 0.3s;
-}
-
-td input[type="submit"]:hover {
-	background-color: #8f0000;
-	transform: scale(1.05);
-}
-
-/* Responsivo */
-@media (max-width: 900px) {
-	table {
-		font-size: 12px;
-	}
-
-	th,
-	td {
-		padding: 6px;
-	}
-}
-
-/* Animação */
-@keyframes fadeIn {
-	from {
-		opacity: 0;
-		transform: translateY(10px);
-	}
-
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
-}
-
-.locacao-page {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	min-height: 100vh;
-}
-
-.locacao-container {
-	background: #ffffff;
-	width: 100%;
-	max-width: 450px;
-	padding: 40px 35px;
-	border-radius: 12px;
-	box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
-	animation: fadeIn 0.6s ease-in-out;
-}
-
-.locacao-container h1 {
-	text-align: center;
-	color: #b30000;
-	margin-bottom: 25px;
-}
-
-.locacao-container label {
-	display: block;
-	font-weight: bold;
-	margin-bottom: 6px;
-	color: #333;
-}
-
-.locacao-container input {
-	width: 100%;
-	padding: 12px;
-	margin-bottom: 18px;
-	border: 1px solid #ccc;
-	border-radius: 6px;
-	font-size: 15px;
-	transition: 0.3s;
-}
-
-.locacao-container input:focus {
-	outline: none;
-	border-color: #b30000;
-	box-shadow: 0 0 0 2px rgba(179, 0, 0, 0.15);
-}
-
-.locacao-container button {
-	width: 100%;
-	padding: 12px;
-	background: #b30000;
-	color: #ffffff;
-	border: none;
-	border-radius: 6px;
-	font-size: 16px;
-	font-weight: bold;
-	cursor: pointer;
-	transition: 0.3s;
-}
-
-.locacao-container button:hover {
-	background: #8f0000;
-}
-
-.locacao-container button:active {
-	transform: scale(0.98);
-}
-
-body:has(form[action="consultaEscolhaLocacao.php"]) {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-}
-
-/* Container apenas quando for essa página */
-form[action="consultaEscolhaLocacao.php"] {
-	width: 100%;
-}
-
-form[action="consultaEscolhaLocacao.php"] h1 {
-	text-align: center;
-	color: #b30000;
-	margin-bottom: 25px;
-}
-
-form[action="consultaEscolhaLocacao.php"] input[type="text"] {
-	width: 100%;
-	padding: 12px;
-	margin-bottom: 18px;
-	border: 1px solid #ccc;
-	border-radius: 6px;
-	font-size: 15px;
-	transition: 0.3s;
-}
-
-form[action="consultaEscolhaLocacao.php"] input[type="text"]:focus {
-	outline: none;
-	border-color: #b30000;
-	box-shadow: 0 0 0 2px rgba(179, 0, 0, 0.15);
-}
-
-form[action="consultaEscolhaLocacao.php"] input[type="submit"] {
-	width: 100%;
-	padding: 12px;
-	background: #b30000;
-	color: #ffffff;
-	border: none;
-	border-radius: 6px;
-	font-size: 16px;
-	font-weight: bold;
-	cursor: pointer;
-	transition: 0.3s;
-}
-
-form[action="consultaEscolhaLocacao.php"] input[type="submit"]:hover {
-	background: #8f0000;
-}
-
-/* Botão voltar */
-a[href="cadastroLocacao"] button {
-	margin-top: 20px;
-	padding: 10px 25px;
-	background: #ffffff;
-	color: #b30000;
-	border: 2px solid #b30000;
-	border-radius: 6px;
-	font-weight: bold;
-	cursor: pointer;
-	transition: 0.3s;
-}
-
-a[href="cadastroLocacao"] button:hover {
-	background: #b30000;
-	color: #ffffff;
-}
-
-.menu-admin-page {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	min-height: 100vh;
-}
-
-.menu-admin-container {
-	background: #ffffff;
-	padding: 50px 40px;
-	border-radius: 12px;
-	box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
-	animation: fadeIn 0.6s ease-in-out;
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 20px;
-	max-width: 700px;
-	width: 100%;
-}
-
-.menu-admin-container a {
-	text-decoration: none;
-}
-
-.menu-admin-container button {
-	width: 100%;
-	padding: 14px;
-	background: #b30000;
-	color: #ffffff;
-	border: none;
-	border-radius: 8px;
-	font-size: 15px;
-	font-weight: bold;
-	cursor: pointer;
-	transition: 0.3s;
-}
-
-.menu-admin-container button:hover {
-	background: #8f0000;
-	transform: translateY(-3px);
-}
-
-.menu-admin-container button:active {
-	transform: scale(0.98);
-}
-
-/* Responsivo */
-@media (max-width: 600px) {
-	.menu-admin-container {
-		grid-template-columns: 1fr;
-	}
-}
-
-.container .descricao {
-	text-align: center;
-	margin-bottom: 20px;
-	color: #555;
-}
-
-/* Tabela mais elegante */
-.container table {
-	width: 100%;
-	border-collapse: collapse;
-	margin-top: 20px;
-	font-size: 14px;
-}
-
-.container th {
-	background-color: #b30000;
-	color: white;
-	padding: 12px;
-	text-align: center;
-}
-
-.container td {
-	padding: 10px;
-	text-align: center;
-	border-bottom: 1px solid #ddd;
-}
-
-.container tr:nth-child(even) {
-	background-color: #f9f9f9;
-}
-
-.container tr:hover {
-	background-color: #ffe5e5;
-}
-
-/* Link do código */
-.container td a {
-	color: #b30000;
-	font-weight: bold;
-	text-decoration: none;
-}
-
-.container td a:hover {
-	text-decoration: underline;
-}
-
-/* Botão voltar */
-.container form input[type="submit"] {
-	margin-top: 20px;
-	padding: 10px 20px;
-	background: #b30000;
-	color: #ffffff;
-	border: none;
-	border-radius: 6px;
-	font-weight: bold;
-	cursor: pointer;
-	transition: 0.3s;
-}
-
-.container form input[type="submit"]:hover {
-	background: #8f0000;
-}
-
-.container .descricao {
-	text-align: center;
-	margin-bottom: 20px;
-	color: #555;
-}
-
-.container table {
-	width: 100%;
-	border-collapse: collapse;
-	margin-top: 20px;
-	font-size: 14px;
-}
-
-.container th {
-	background-color: #b30000;
-	color: white;
-	padding: 12px;
-	text-align: center;
-}
-
-.container td {
-	padding: 10px;
-	text-align: center;
-	border-bottom: 1px solid #ddd;
-}
-
-.container tr:nth-child(even) {
-	background-color: #f9f9f9;
-}
-
-.container tr:hover {
-	background-color: #ffe5e5;
-}
-
-.container td a {
-	color: #b30000;
-	font-weight: bold;
-	text-decoration: none;
-}
-
-.container td a:hover {
-	text-decoration: underline;
-}
-
-.container form input[type="submit"] {
-	margin-top: 20px;
-	padding: 10px 20px;
-	background: #b30000;
-	color: #ffffff;
-	border: none;
-	border-radius: 6px;
-	font-weight: bold;
-	cursor: pointer;
-	transition: 0.3s;
-}
-
-.container form input[type="submit"]:hover {
-	background: #8f0000;
-}
-
-/* Reset básico */
-* {
-	margin: 0;
-	padding: 0;
-	box-sizing: border-box;
-}
-
-/* Corpo da página */
-body {
-	font-family: Arial, Helvetica, sans-serif;
-	background-color: #f4f6f9;
-	display: flex;
-	justify-content: center;
-	padding: 40px;
-}
-
-/* Container principal */
-.container {
-	background-color: #ffffff;
-	width: 95%;
-	max-width: 1200px;
-	padding: 30px;
-	border-radius: 10px;
-	box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-}
-
-/* Título */
-h1 {
-	margin-bottom: 15px;
-	color: #1e3a8a;
-}
-
-/* Parágrafo */
 p {
-	margin-bottom: 20px;
-	color: #555;
+    color: var(--color-text-muted);
+    margin-bottom: 20px;
 }
 
-/* Tabela */
-table {
-	width: 100%;
-	border-collapse: collapse;
-	margin-bottom: 20px;
-}
-
-/* Cabeçalho da tabela */
-th {
-	background-color: #1e3a8a;
-	color: white;
-	padding: 10px;
-	text-align: center;
-}
-
-/* Linhas da tabela */
-td {
-	padding: 10px;
-	text-align: center;
-	border-bottom: 1px solid #ddd;
-}
-
-/* Efeito hover */
-tr:hover {
-	background-color: #f1f5ff;
-	transition: 0.3s;
-}
-
-/* Links */
 a {
-	text-decoration: none;
-	color: #1e3a8a;
-	font-weight: bold;
+    color: var(--color-primary);
+    font-weight: bold;
+    text-decoration: none;
 }
 
 a:hover {
-	color: #2563eb;
+    text-decoration: underline;
 }
 
-/* Botões */
-input[type="submit"],
-button {
-	background-color: #1e3a8a;
-	color: white;
-	border: none;
-	padding: 10px 18px;
-	border-radius: 6px;
-	cursor: pointer;
-	font-size: 14px;
-	transition: 0.3s;
+
+/* ------------------------------------------------------------
+   4. ANIMAÇÃO
+   ------------------------------------------------------------ */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
-input[type="submit"]:hover,
-button:hover {
-	background-color: #2563eb;
+
+/* ------------------------------------------------------------
+   5. CONTAINERS
+   ------------------------------------------------------------ */
+.container {
+    background: var(--color-surface);
+    width: 100%;
+    padding: 32px 28px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    animation: fadeIn 0.6s ease-in-out;
 }
 
-/* Responsividade */
-@media (max-width: 768px) {
-	table {
-		font-size: 12px;
-	}
-
-	th,
-	td {
-		padding: 6px;
-	}
+.container--narrow {
+    max-width: 450px;
+    margin-inline: auto;
 }
 
+.container--center {
+    max-width: 380px;
+}
+
+.container--wide {
+    max-width: 1200px;
+    margin: auto;
+}
+
+/* ID legado — mantido para compatibilidade */
+#conteiner {
+    background: var(--color-surface);
+    width: 100%;
+    max-width: 450px;
+    padding: 35px 30px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    animation: fadeIn 0.6s ease-in-out;
+    margin-inline: auto;
+}
+
+#conteiner h1 {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.sucesso-container {
+    background: var(--color-surface);
+    padding: 40px 35px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    text-align: center;
+    max-width: 450px;
+    width: 100%;
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+.sucesso-container h1 {
+    margin-bottom: 30px;
+    font-size: 22px;
+}
+
+
+/* ------------------------------------------------------------
+   6. BODY — VARIAÇÕES DE LAYOUT
+   ------------------------------------------------------------ */
+body.page-centered {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+body.page-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+
+/* ------------------------------------------------------------
+   7. FORMULÁRIOS
+   ------------------------------------------------------------ */
+label {
+    display: block;
+    font-weight: bold;
+    color: var(--color-text);
+    margin-bottom: 6px;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="date"],
+input[type="email"],
+input[type="number"],
+select,
+textarea {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 18px;
+    border: 1px solid var(--color-border-input);
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-family: var(--font-base);
+    background-color: var(--color-surface);
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px rgba(179, 0, 0, 0.15);
+}
+
+
+/* ------------------------------------------------------------
+   8. BOTÕES
+   ------------------------------------------------------------ */
 button,
 input[type="submit"],
 input[type="button"],
 a.button-link {
-	display: inline-block;
-	padding: 12px 22px;
-	background-color: #b30000;
-	color: #ffffff;
-	border: none;
-	border-radius: 8px;
-	font-size: 15px;
-	font-weight: bold;
-	cursor: pointer;
-	text-decoration: none;
-	transition: all 0.3s ease;
+    display: inline-block;
+    padding: 12px 22px;
+    background-color: var(--color-primary);
+    color: var(--color-surface);
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 15px;
+    font-weight: bold;
+    font-family: var(--font-base);
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color var(--transition), transform var(--transition);
 }
 
-/* Hover */
 button:hover,
 input[type="submit"]:hover,
 input[type="button"]:hover,
 a.button-link:hover {
-	background-color: #8f0000;
-	transform: translateY(-2px);
+    background-color: var(--color-primary-dark);
+    transform: translateY(-2px);
 }
 
-/* Clique */
 button:active,
 input[type="submit"]:active,
 input[type="button"]:active {
-	transform: scale(0.97);
-}
-
-.container form {
-	text-align: center;
-}
-
-.container h1 {
-	color: #b30000;
-	margin-bottom: 30px;
-	font-size: 22px;
-}
-
-/* Centraliza melhor essa página específica */
-.container {
-	max-width: 500px;
-	text-align: center;
-}
-
-/* Botão OK */
-.container input[type="submit"] {
-	width: 150px;
-	padding: 12px;
-	font-size: 16px;
-	border-radius: 8px;
-}
-
-body {
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	min-height: 100vh;
-}
-
-/* Container de sucesso */
-.sucesso-container {
-	background: #ffffff;
-	padding: 40px 35px;
-	border-radius: 12px;
-	box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
-	text-align: center;
-	max-width: 450px;
-	width: 100%;
-	animation: fadeIn 0.5s ease-in-out;
-}
-
-/* Título */
-.sucesso-container h1 {
-	color: #b30000;
-	margin-bottom: 30px;
-	font-size: 22px;
-}
-
-/* Botão */
-.sucesso-container input[type="submit"] {
-	width: 150px;
-}
-
-/* Select do login (tipo de acesso) */
-.container select {
-	width: 100%;
-	padding: 12px;
-	margin-bottom: 18px;
-	border: 1px solid #ccc;
-	border-radius: 6px;
-	font-size: 15px;
-	background-color: #ffffff;
-	transition: border-color 0.3s, box-shadow 0.3s;
-}
-
-/* Focus do select */
-.container select:focus {
-	outline: none;
-	border-color: #b30000;
-	box-shadow: 0 0 0 2px rgba(179, 0, 0, 0.15);
-}
-
-/* Página de menu do gerente */
-body:has(a[href="cadastroCliente.php"]) {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	min-height: 100vh;
-}
-
-/* Container automático para os botões */
-body:has(a[href="cadastroCliente.php"]) {
-	gap: 20px;
-}
-
-/* Organização dos botões */
-body:has(a[href="cadastroCliente.php"]) a {
-	text-decoration: none;
-}
-
-/* Botões do menu */
-body:has(a[href="cadastroCliente.php"]) button {
-	width: 260px;
-	padding: 16px;
-	margin: 10px;
-	background: #b30000;
-	color: #ffffff;
-	border: none;
-	border-radius: 8px;
-	font-size: 15px;
-	font-weight: bold;
-	cursor: pointer;
-	transition: 0.3s;
-}
-
-/* Hover */
-body:has(a[href="cadastroCliente.php"]) button:hover {
-	background: #8f0000;
-	transform: translateY(-3px);
-}
-
-/* Clique */
-body:has(a[href="cadastroCliente.php"]) button:active {
-	transform: scale(0.97);
-}
-
-/* Botões do menu do gerente em branco */
-body:has(a[href="cadastroCliente.php"]) button {
-	width: 260px;
-	padding: 16px;
-	margin: 10px;
-	background: #ffffff;
-	color: #b30000;
-	border: 2px solid #b30000;
-	border-radius: 8px;
-	font-size: 15px;
-	font-weight: bold;
-	cursor: pointer;
-	transition: 0.3s;
-}
-
-/* Hover */
-body:has(a[href="cadastroCliente.php"]) button:hover {
-	background: #b30000;
-	color: #ffffff;
-	transform: translateY(-3px);
-}
-
-/* Clique */
-body:has(a[href="cadastroCliente.php"]) button:active {
     transform: scale(0.97);
 }
-/* Página de sucesso */
-.sucesso-page {
+
+.btn-outline {
+    background: var(--color-surface);
+    color: var(--color-primary);
+    border: 2px solid var(--color-primary);
+}
+
+.btn-outline:hover {
+    background: var(--color-primary);
+    color: var(--color-surface);
+}
+
+.btn-full {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+}
+
+
+/* ------------------------------------------------------------
+   9. TABELAS
+   ------------------------------------------------------------ */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    margin-top: 20px;
+}
+
+th {
+    background-color: var(--color-primary);
+    color: var(--color-surface);
+    padding: 12px;
+    text-align: center;
+}
+
+td {
+    padding: 10px;
+    text-align: center;
+    border-bottom: 1px solid var(--color-border);
+}
+
+tr:nth-child(even) {
+    background-color: var(--color-surface-alt);
+}
+
+tr:hover {
+    background-color: var(--color-row-hover);
+    transition: background-color var(--transition);
+}
+
+td a {
+    color: var(--color-primary);
+    font-weight: bold;
+    text-decoration: none;
+}
+
+td a:hover {
+    text-decoration: underline;
+}
+
+/* Inputs de edição inline dentro da tabela */
+td input[type="text"] {
+    padding: 6px;
+    font-size: 13px;
+    margin-bottom: 0;
+}
+
+td input[type="submit"] {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+
+td input[type="submit"]:hover {
+    transform: scale(1.05);
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+
+/* ------------------------------------------------------------
+   10. MENU DO GERENTE
+   ------------------------------------------------------------ */
+.menu-gerente {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1157,46 +332,198 @@ body:has(a[href="cadastroCliente.php"]) button:active {
     background: linear-gradient(135deg, #b30000, #ff4d4d);
 }
 
-/* Caixa central */
-.sucesso-container {
-    background: #ffffff;
-    padding: 40px 35px;
-    border-radius: 12px;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
-    text-align: center;
-    max-width: 420px;
+.menu-gerente-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    background: var(--color-surface);
+    padding: 40px;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-card);
+    max-width: 700px;
     width: 100%;
-    animation: fadeIn 0.5s ease-in-out;
+    animation: fadeIn 0.6s ease-in-out;
 }
 
-/* Título */
-.sucesso-container h1 {
-    color: #b30000;
-    margin-bottom: 25px;
-    font-size: 22px;
+.menu-gerente-container a {
+    text-decoration: none;
+    text-align: center;
 }
 
-/* Botão */
-.sucesso-container input[type="submit"] {
-    width: 150px;
-    padding: 12px;
-    background: #b30000;
-    color: #ffffff;
-    border: none;
-    border-radius: 8px;
+.menu-gerente-container button {
+    width: 100%;
+    padding: 14px;
     font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: 0.3s;
+    background: var(--color-surface);
+    color: var(--color-primary);
+    border: 2px solid var(--color-primary);
+    border-radius: var(--radius-md);
+    transition: background var(--transition), color var(--transition), transform var(--transition);
 }
 
-/* Hover */
-.sucesso-container input[type="submit"]:hover {
-    background: #8f0000;
-    transform: translateY(-2px);
+.menu-gerente-container button:hover {
+    background: var(--color-primary);
+    color: var(--color-surface);
+    transform: translateY(-3px);
 }
 
-/* Clique */
-.sucesso-container input[type="submit"]:active {
+.menu-gerente-container button:active {
     transform: scale(0.97);
+}
+
+
+/* ------------------------------------------------------------
+   11. MENU DO FUNCIONÁRIO
+   ------------------------------------------------------------ */
+.menu-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+.menu-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    background: var(--color-surface);
+    padding: 40px;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-card);
+    max-width: 600px;
+    width: 100%;
+    animation: fadeIn 0.6s ease-in-out;
+}
+
+.menu-container a {
+    text-decoration: none;
+    text-align: center;
+}
+
+.menu-container button {
+    width: 100%;
+    padding: 14px;
+    font-size: 15px;
+    background: var(--color-surface);
+    color: var(--color-primary);
+    border: 2px solid var(--color-primary);
+    border-radius: var(--radius-md);
+    transition: background var(--transition), color var(--transition), transform var(--transition);
+}
+
+.menu-container button:hover {
+    background: var(--color-primary);
+    color: var(--color-surface);
+    transform: translateY(-3px);
+}
+
+.menu-container button:active {
+    transform: scale(0.97);
+}
+
+
+/* ------------------------------------------------------------
+   12. MENU ADMIN
+   ------------------------------------------------------------ */
+.menu-admin-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+.menu-admin-container {
+    background: var(--color-surface);
+    padding: 50px 40px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    animation: fadeIn 0.6s ease-in-out;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    max-width: 700px;
+    width: 100%;
+}
+
+.menu-admin-container a {
+    text-decoration: none;
+}
+
+.menu-admin-container button {
+    width: 100%;
+    padding: 14px;
+    font-size: 15px;
+}
+
+
+/* ------------------------------------------------------------
+   13. LOCAÇÃO
+   ------------------------------------------------------------ */
+.locacao-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+.locacao-container {
+    background: var(--color-surface);
+    width: 100%;
+    max-width: 450px;
+    padding: 40px 35px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    animation: fadeIn 0.6s ease-in-out;
+}
+
+.locacao-container h1 {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+
+/* ------------------------------------------------------------
+   14. UTILITÁRIOS
+   ------------------------------------------------------------ */
+.text-center  { text-align: center; }
+.descricao    { text-align: center; margin-bottom: 20px; color: var(--color-text-muted); }
+.mt-sm        { margin-top: 10px; }
+.mt-md        { margin-top: 20px; }
+.mt-lg        { margin-top: 30px; }
+.mb-md        { margin-bottom: 20px; }
+
+
+/* ------------------------------------------------------------
+   15. RESPONSIVO
+   ------------------------------------------------------------ */
+@media (max-width: 768px) {
+    body {
+        padding: 20px;
+    }
+
+    table {
+        font-size: 12px;
+    }
+
+    th,
+    td {
+        padding: 8px 6px;
+    }
+}
+
+@media (max-width: 600px) {
+    .menu-gerente-container,
+    .menu-admin-container,
+    .menu-container {
+        grid-template-columns: 1fr;
+        padding: 28px 20px;
+    }
+
+    .container {
+        padding: 24px 18px;
+    }
+
+    h1 {
+        font-size: 20px;
+    }
 }
