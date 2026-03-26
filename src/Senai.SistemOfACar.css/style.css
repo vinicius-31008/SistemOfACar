@@ -1198,3 +1198,23 @@ body:has(a[href="cadastroCliente.php"]) button:active {
     text-decoration: underline;
 }
 
+.menu-gerente {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.menu-gerente-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    background: #d9d9d9;
+    padding: 40px;
+    border-radius: 20px;
+}
+
+/* centraliza os botões dentro */
+.menu-gerente-container a {
+    text-align: center;
+}
