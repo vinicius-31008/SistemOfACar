@@ -6,7 +6,7 @@ $usuario = $_POST['usuario'];
 $senha = $_POST['senha'];
 $tipo   = $_POST['tipo'];
 
-$stmt = $conexao->prepare("SELECT CPF, Cargo, Senha FROM Funcionario WHERE CPF = ?");
+$stmt = $conn->prepare("SELECT CPF, Cargo, Senha FROM Funcionario WHERE CPF = ?");
 $stmt->bind_param("s", $usuario);
 $stmt->execute();
 $resultado = $stmt->get_result();
