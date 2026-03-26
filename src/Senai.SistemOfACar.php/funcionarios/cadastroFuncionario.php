@@ -14,16 +14,16 @@
                 <label for="nome">Nome:</label>
                 <input type="text" name="nome" required>
 
-                <label for="telefone">Cargo:</label>
+                <label for="cargo">Cargo:</label>
                 <input type="text" name="cargo" required>
 
                 <label for="cpf">CPF:</label>
                 <input type="text" name="cpf" required>
 
                 <label for="pass">password:</label>
-                <input type="text" name="pass" require>
+                <input type="text" name="pass" required>
 
-                <label for="email">Telefone:</label>
+                <label for="telefone">Telefone:</label>
                 <input type="text" name="telefone" required>
 
                 <label for="email">E-mail:</label>
@@ -31,7 +31,7 @@
 
                 <input type="submit" value="Enviar">
             </form>
-            <form action="../../Senai.SistemOfACar.html/gerente/inicialGerente.html">
+            <form action="../../Senai.SistemOfACar.html/gerente/inicialGerente.php">
                 <input type="submit" value="Voltar">
             </form>
         </div>
