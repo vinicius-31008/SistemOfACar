@@ -28,7 +28,7 @@ $cargo = $_POST['cargo'];
 $email = $_POST["email"];
 $dataAtual = date("Y-m-d H:i:s");
 
-$query = mysqli_query($conn, "INSERT INTO funcionario (Nome, Telefone, CPF, Email, Cargo, DataAdmissao) 
-VALUES ('$nome', '$telefone', '$CPF', '$email', '$cargo', '$dataAtual');");
+$query = mysqli_query($conn, "INSERT INTO funcionario (Nome, Telefone, CPF, Senha, Email, Cargo, DataAdmissao) 
+VALUES ('$nome', '$telefone', '$CPF', '$senha', '$email', '$cargo', '$dataAtual');");
 mysqli_close($conn);
 ?>

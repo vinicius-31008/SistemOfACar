@@ -23,8 +23,8 @@
                 <input type="submit" value="Cadastrar">
             </form>
             <?php 
-                if($_SESSION['cargo']=='gerente'){
-                    echo '<a href="../../Senai.SistemOfACar.html/gerente/inicialGerente.html"><button>Voltar</button></a>';
+                if($_SESSION['cargo']=='Gerente'){
+                    echo '<a href="../../Senai.SistemOfACar.html/gerente/inicialGerente.php"><button>Voltar</button></a>';
                 }else{
                     echo '<a href="../../Senai.SistemOfACar.html/funcionario/inicialFuncionario.html"><button>Voltar</button></a>';
                 }
