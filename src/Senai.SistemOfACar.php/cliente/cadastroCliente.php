@@ -1,3 +1,6 @@
+<?php
+    session_start();
+?>
 <!DOCTYPE html>
 <html lang="pt-br">
     <head>
@@ -19,10 +22,13 @@
                 Endereço: <input type="text" id="endereco" name="endereco" required><br>
                 <input type="submit" value="Cadastrar">
             </form>
-            <form action="../../Senai.SistemOfACar.html/gerente/inicialGerente.html">
-                <input type="submit" value="Voltar">
-            </form>
-            
+            <?php 
+                if($_SESSION['cargo']=='gerente'){
+                    echo '<a href="../../Senai.SistemOfACar.html/gerente/inicialGerente.html"><button>Voltar</button></a>';
+                }else{
+                    echo '<a href="../../Senai.SistemOfACar.html/funcionario/inicialFuncionario.html"><button>Voltar</button></a>';
+                }
+            ?>
         </div>
     </body>
 </html>

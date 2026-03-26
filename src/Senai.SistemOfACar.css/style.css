@@ -1145,3 +1145,55 @@ body:has(a[href="cadastroCliente.php"]) button:hover {
 body:has(a[href="cadastroCliente.php"]) button:active {
     transform: scale(0.97);
 }
+/* Página de sucesso */
+.sucesso-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #b30000, #ff4d4d);
+}
+
+/* Caixa central */
+.sucesso-container {
+    background: #ffffff;
+    padding: 40px 35px;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    max-width: 420px;
+    width: 100%;
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+/* Título */
+.sucesso-container h1 {
+    color: #b30000;
+    margin-bottom: 25px;
+    font-size: 22px;
+}
+
+/* Botão */
+.sucesso-container input[type="submit"] {
+    width: 150px;
+    padding: 12px;
+    background: #b30000;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+/* Hover */
+.sucesso-container input[type="submit"]:hover {
+    background: #8f0000;
+    transform: translateY(-2px);
+}
+
+/* Clique */
+.sucesso-container input[type="submit"]:active {
+    transform: scale(0.97);
+}
