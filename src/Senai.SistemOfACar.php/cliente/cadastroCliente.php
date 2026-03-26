@@ -19,7 +19,7 @@
                 Endereço: <input type="text" id="endereco" name="endereco" required><br>
                 <input type="submit" value="Cadastrar">
             </form>
-            <form action="../../Senai.SistemOfACar.html/gerente/inicialGerente.html">
+            <form action="../../Senai.SistemOfACar.html/funcionario/inicialFuncionario.html">
                 <input type="submit" value="Voltar">
             </form>
             

@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css">
     <style>
         table {
-            border-collapse: collapse;
+            border-collapse: colapse;
             width: 100%;
         }
 
