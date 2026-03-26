@@ -5,14 +5,14 @@ $user = "root";
 $password = "";
 $database = "sistemOfACar";
 
-$conn = mysqli_connect($host, $user, $password);
+$conexao = mysqli_connect($host, $user, $password);
 
-if (!$conn) {
+if (!$conexao) {
     die("Erro de conexão: " . mysqli_connect_error());
 }
 
-mysqli_query($conn, "CREATE DATABASE IF NOT EXISTS $database");
+mysqli_query($conexao, "CREATE DATABASE IF NOT EXISTS $database");
 
-mysqli_select_db($conn, $database);
+mysqli_select_db($conexao, $database);
 
-return $conn;
+return $conexao;
