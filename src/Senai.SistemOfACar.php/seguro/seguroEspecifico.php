@@ -1,51 +1,28 @@
+<?php
+require_once "../auth.php";
+require_once "../conecta.php";
+exigirLogin();
+$id = (int)($_GET['id'] ?? 0);
+$stmt = $conexao->prepare("SELECT * FROM Seguro WHERE IdSeguro = ?");
+$stmt->bind_param("i", $id);
+$stmt->execute();
+$r = $stmt->get_result()->fetch_assoc();
+if (!$r) { header("Location: buscarSeguro.php"); exit(); }
+?>
 <!DOCTYPE html>
 <html lang="pt-br">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>System Of a Car</title>
-        <link rel="stylesheet" href="../Senai.SistemOfACar.css/style.css">
-    </head>
-    <body>
-
-        <div class="container">
-            <h1>Dados do funcionario</h1>
-            <table border=1>
-                <tr>
-                    <th>Código</th>
-                    <th>Nome</th>
-                    <th>Descrição</th>
-                    <th>Valor da Diaria</th>
-                    <th>Excluir</th>
-                    <th>Alterar</th>
-                </tr>
-                <?php
-                include "../conecta.php";
-
-                $id = $_GET["id"];
-                $query = mysqli_query($conexao, "SELECT IdSeguro, Nome, descricao, ValorDiaria FROM seguro WHERE IdSeguro = '$id'") or die ("Erro na consulta.");
-
-                while($saida = mysqli_fetch_array($query)){
-                    $codigo = $saida[0];
-                    $nome = $saida[1];
-                    $descricao = $saida[2];
-                    $ValorDiaria = $saida[3];
-
-                    echo "<tr>";
-                    echo ("<td>".$codigo."</td>");
-                    echo ("<td>".$nome."</td>");
-                    echo ("<td>".$descricao."</td>");
-                    echo ("<td>".$ValorDiaria."</td>");
-                    echo "<td><a class='sim' href='seguroExcluir.php?id=$codigo'>SIM</a></td>";
-                    echo "<td><a class='sim' href='seguroAlterar.php?id=$codigo'>SIM</a></td>";
-                    echo "</tr>";
-                }
-
-                mysqli_close($conexao);
-                ?>
-            </table>
-        </div><br>
-
-        <a href="buscarSeguro.php"><button>Voltar</button></a>            
-    </body>
-</html>
+<head><meta charset="UTF-8"><title>Seguro — System Of a Car</title>
+<link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css"></head>
+<body class="locacao-page">
+<div class="locacao-container">
+    <h1><span class="accent"></span>🛡️ Detalhes do Seguro</h1>
+    <div class="info-card">
+        <p><strong>Nome:</strong> <?= htmlspecialchars($r['Nome']) ?></p>
+        <p><strong>Descrição:</strong> <?= htmlspecialchars($r['Descricao'] ?: '—') ?></p>
+        <p><strong>Valor da Diária:</strong> R$ <?= number_format($r['ValorDiaria'],2,',','.') ?></p>
+    </div>
+    <div class="actions-bar">
+        <a href="seguroAlterar.php?id=<?= $r['IdSeguro'] ?>"><button>Editar</button></a>
+        <a href="buscarSeguro.php"><button class="btn-ghost">← Voltar</button></a>
+    </div>
+</div></body></html>

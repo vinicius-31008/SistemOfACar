@@ -1,60 +1,55 @@
+<?php
+require_once "../auth.php";
+require_once "../conecta.php";
+exigirLogin('Gerente');
+$id = (int)($_GET['id'] ?? 0);
+$stmt = $conexao->prepare("SELECT * FROM Promocao WHERE IdPromocao = ?");
+$stmt->bind_param("i", $id);
+$stmt->execute();
+$p = $stmt->get_result()->fetch_assoc();
+if (!$p) { header("Location: buscarPromocoes.php"); exit(); }
+?>
 <!DOCTYPE html>
 <html lang="pt-br">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>System Of a Car</title>
-        <link rel="stylesheet" href="../Senai.SistemOfACar.css/style.css">
-    </head>
-    <body>
-
-        <div class="container">
-        <h1>Alterar funcionario</h1>
-        <form method="POST" action="promocoesAlterarProcessa.php">
-            <table border="1">
-                <tr>
-                    <th>Código</th>
-                    <th>Descrição</th>
-                    <th>Tipo</th>
-                    <th>Valor</th>
-                    <th>Data de inicio</th>
-                    <th>Data de fim</th>
-                    <th>Ativo</th>
-                    <th>Concluir</th>
-                </tr>
-                <?php
-                include "../conecta.php";
-
-                $id = $_GET["id"];
-                $query = mysqli_query($conexao, "SELECT IdPromocao, Descricao, Tipo, Valor, DataInicio, DataFim, Ativa FROM promocao WHERE IdPromocao = '$id'") or die("Erro1000");
-
-                while ($saida = mysqli_fetch_array($query)) {
-                    $codigo = $saida[0];
-                    $desc = $saida[1];
-                    $tipo = $saida[2];
-                    $valor = $saida[3];
-                    $dataIni = $saida[4];
-                    $dataFim = $saida[5];
-                    $ativo = $saida[6];
-
-                    echo "<tr>";
-                    echo "<input type='hidden' name='codigo' value='$codigo'>";
-                    echo "<td><input type='text' value='$codigo' disabled></td>";
-                    echo "<td><input type='text' name='desc' value='$desc'></td>";
-                    echo "<td><input type='text' name='tipo' value='$tipo'></td>";
-                    echo "<td><input type='text' name='valor' value='$valor'></td>";
-                    echo "<td><input type='date' name='dataIni' value='$dataIni'></td>";
-                    echo "<td><input type='date' name='dataFim' value='$dataFim'></td>";
-                    echo "<td><input type='text' name='ativo' value='$ativo'></td>";
-                    echo "<td><input type='submit' value='OK'></td>";
-                    echo "</tr>";
-                }
-
-                mysqli_close($conexao);
-                ?>
-            </table>
-        </form>
-    </div>    
-    
-    </body>
-</html>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Editar Promoção — System Of a Car</title>
+<link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css"></head>
+<body class="locacao-page">
+<div class="locacao-container">
+    <h1><span class="accent"></span>✏️ Editar Promoção</h1>
+    <form action="promocoesAlterarProcessa.php" method="POST">
+        <input type="hidden" name="id" value="<?= $p['IdPromocao'] ?>">
+        <label>Descrição *</label>
+        <input type="text" name="descricao" value="<?= htmlspecialchars($p['Descricao']) ?>" required>
+        <div class="form-grid">
+            <div>
+                <label>Tipo *</label>
+                <select name="tipo" required>
+                    <option value="Desconto"  <?= $p['Tipo']==='Desconto'?'selected':'' ?>>Desconto</option>
+                    <option value="Acrescimo" <?= $p['Tipo']==='Acrescimo'?'selected':'' ?>>Acréscimo</option>
+                </select>
+            </div>
+            <div>
+                <label>Valor (R$) *</label>
+                <input type="number" name="valor" step="0.01" min="0" value="<?= $p['Valor'] ?>" required>
+            </div>
+            <div>
+                <label>Data Início *</label>
+                <input type="date" name="dataInicio" value="<?= $p['DataInicio'] ?>" required>
+            </div>
+            <div>
+                <label>Data Fim *</label>
+                <input type="date" name="dataFim" value="<?= $p['DataFim'] ?>" required>
+            </div>
+            <div>
+                <label>Status</label>
+                <select name="ativa">
+                    <option value="1" <?= $p['Ativa']?'selected':'' ?>>Ativa</option>
+                    <option value="0" <?= !$p['Ativa']?'selected':'' ?>>Inativa</option>
+                </select>
+            </div>
+        </div>
+        <button type="submit" class="btn-full" style="margin-top:20px">💾 Salvar</button>
+    </form>
+    <a href="buscarPromocoes.php"><button class="btn-ghost" style="width:100%;margin-top:8px">← Cancelar</button></a>
+</div></body></html>

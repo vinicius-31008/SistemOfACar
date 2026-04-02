@@ -1,0 +1,87 @@
+<?php
+require_once "../auth.php";
+require_once "../conecta.php";
+exigirLogin();
+
+$busca = isset($_GET['busca']) ? trim($_GET['busca']) : '';
+$where = '';
+if ($busca !== '') {
+    $b = $conexao->real_escape_string($busca);
+    $where = "WHERE c.Nome LIKE '%$b%' OR c.CPF LIKE '%$b%' OR v.Placa LIKE '%$b%' OR l.IdLocacao = '$b'";
+}
+
+$query = $conexao->query("
+    SELECT l.IdLocacao, l.DataInicio, l.DataFimPrevista, l.DataFimReal,
+           l.Status, l.ValorPrevisto, l.ValorFinal,
+           c.Nome AS NomeCliente, v.Placa, v.Marca, v.Modelo
+    FROM Locacao l
+    JOIN Cliente c ON c.IdCliente = l.IdCliente
+    JOIN LocacaoVeiculo lv ON lv.IdLocacao = l.IdLocacao
+    JOIN Veiculo v ON v.IdVeiculo = lv.IdVeiculo
+    $where
+    ORDER BY l.IdLocacao DESC
+");
+?>
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Locações — System Of a Car</title>
+    <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css">
+</head>
+<body style="padding:28px 20px">
+<div class="container-wide">
+    <?php if (!empty($_GET['msg'])): ?><div class="msg-sucesso">✅ Operação realizada com sucesso.</div><?php endif; ?>
+
+    <h1><span class="accent"></span>Locações</h1>
+
+    <div class="search-bar">
+        <form method="get" style="display:contents">
+            <input type="text" name="busca" placeholder="Buscar por cliente, CPF, placa ou nº da locação..." value="<?= htmlspecialchars($busca) ?>">
+            <button type="submit">🔍 Buscar</button>
+        </form>
+        <a href="cadastroLocacao.php"><button class="btn-secondary">🆕 Nova Locação</button></a>
+        <a href="<?= voltarMenu() ?>"><button class="btn-ghost">← Menu</button></a>
+    </div>
+
+    <div class="tabela-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th><th>Cliente</th><th>Veículo</th><th>Início</th>
+                    <th>Devolução Prevista</th><th>Status</th><th>Valor</th><th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+            <?php if ($query && $query->num_rows > 0):
+                while ($r = $query->fetch_assoc()):
+                    $st = strtolower($r['Status']);
+            ?>
+            <tr>
+                <td><?= $r['IdLocacao'] ?></td>
+                <td><?= htmlspecialchars($r['NomeCliente']) ?></td>
+                <td><?= htmlspecialchars($r['Placa'].' '.$r['Marca'].' '.$r['Modelo']) ?></td>
+                <td><?= date('d/m/Y', strtotime($r['DataInicio'])) ?></td>
+                <td><?= date('d/m/Y', strtotime($r['DataFimPrevista'])) ?></td>
+                <td><span class="status-<?= $st ?>"><?= $r['Status'] ?></span></td>
+                <td>R$ <?= number_format((float)($r['ValorFinal'] ?? $r['ValorPrevisto']), 2, ',', '.') ?></td>
+                <td class="td-actions">
+                    <a href="contrato.php?id=<?= $r['IdLocacao'] ?>">📄 Contrato</a>
+                    <?php if (in_array($r['Status'], ['Ativa','Atrasada','Agendada'])): ?>
+                    <span class="sep">|</span>
+                    <a href="../devolucao/devolucao.php?id=<?= $r['IdLocacao'] ?>">↩ Devolver</a>
+                    <span class="sep">|</span>
+                    <a href="../sinistro/cadastroSinistro.php?id=<?= $r['IdLocacao'] ?>">⚠ Sinistro</a>
+                    <?php endif; ?>
+                </td>
+            </tr>
+            <?php endwhile; else: ?>
+            <tr><td colspan="8" style="text-align:center;color:var(--silver);padding:24px">Nenhuma locação encontrada.</td></tr>
+            <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

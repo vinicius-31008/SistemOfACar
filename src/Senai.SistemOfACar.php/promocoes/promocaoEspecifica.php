@@ -1,60 +1,30 @@
+<?php
+require_once "../auth.php";
+require_once "../conecta.php";
+exigirLogin('Gerente');
+$id = (int)($_GET['id'] ?? 0);
+$stmt = $conexao->prepare("SELECT IdPromocao, Descricao, Tipo, Valor, DataInicio, DataFim, Ativa FROM Promocao WHERE IdPromocao = ?");
+$stmt->bind_param("i", $id);
+$stmt->execute();
+$p = $stmt->get_result()->fetch_assoc();
+if (!$p) { header("Location: buscarPromocoes.php"); exit(); }
+?>
 <!DOCTYPE html>
 <html lang="pt-br">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>System Of a Car</title>
-        <link rel="stylesheet" href="../Senai.SistemOfACar.css/style.css">
-    </head>
-    <body>
-
-        <div class="container">
-            <h1>Dados das promoções</h1>
-            <table border=1>
-                <tr>
-                    <th>Código</th>
-                    <th>Descrição</th>
-                    <th>Tipo</th>
-                    <th>Valor</th>
-                    <th>Data de inicio</th>
-                    <th>Data de fim</th>
-                    <th>Ativo</th>
-                    <th>Excluir</th>
-                    <th>Alterar</th>
-                </tr>
-                <?php
-                include "../conecta.php";
-
-                $id = $_GET["id"];
-                $query = mysqli_query($conexao, "SELECT IdPromocao, Descricao, Tipo, Valor, DataInicio, DataFim, Ativa FROM promocao WHERE IdPromocao = '$id'") or die ("Erro na consulta.");
-
-                while($saida = mysqli_fetch_array($query)){
-                    $codigo = $saida[0];
-                    $desc = $saida[1];
-                    $tipo = $saida[2];
-                    $valor = $saida[3];
-                    $dataIni = $saida[4];
-                    $dataFim = $saida[5];
-                    $ativo = $saida[6];
-
-                    echo "<tr>";
-                    echo ("<td>".$codigo."</td>");
-                    echo ("<td>".$desc."</td>");
-                    echo ("<td>".$tipo."</td>");
-                    echo ("<td>".$valor."</td>");
-                    echo ("<td>".$dataIni."</td>");
-                    echo ("<td>".$dataFim."</td>");
-                    echo ("<td>".$ativo."</td>");
-                    echo "<td><a class='sim' href='promocaoExcluir.php?id=$codigo'>SIM</a></td>";
-                    echo "<td><a class='sim' href='promocoesAlterar.php?id=$codigo'>SIM</a></td>";
-                    echo "</tr>";
-                }
-
-                mysqli_close($conexao);
-                ?>
-            </table>
-        </div><br>
-
-        <a href="buscarPromocoes.php"><button>Voltar</button></a>            
-    </body>
-</html>
+<head><meta charset="UTF-8"><title>Promoção — System Of a Car</title>
+<link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css"></head>
+<body class="locacao-page">
+<div class="locacao-container">
+    <h1><span class="accent"></span>🏷️ Detalhes da Promoção</h1>
+    <div class="info-card">
+        <p><strong>Descrição:</strong> <?= htmlspecialchars($p['Descricao']) ?></p>
+        <p><strong>Tipo:</strong> <?= $p['Tipo'] ?></p>
+        <p><strong>Valor:</strong> R$ <?= number_format($p['Valor'],2,',','.') ?></p>
+        <p><strong>Período:</strong> <?= date('d/m/Y',strtotime($p['DataInicio'])) ?> até <?= date('d/m/Y',strtotime($p['DataFim'])) ?></p>
+        <p><span class="badge <?= $p['Ativa'] ? 'badge-ativa' : 'badge-inativo' ?>"><?= $p['Ativa'] ? 'Ativa' : 'Inativa' ?></span></p>
+    </div>
+    <div class="actions-bar">
+        <a href="promocoesAlterar.php?id=<?= $p['IdPromocao'] ?>"><button>✏️ Editar</button></a>
+        <a href="buscarPromocoes.php"><button class="btn-ghost">← Voltar</button></a>
+    </div>
+</div></body></html>

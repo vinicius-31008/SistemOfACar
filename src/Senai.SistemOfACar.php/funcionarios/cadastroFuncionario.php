@@ -1,40 +1,67 @@
+<?php
+require_once "../auth.php";
+require_once "../conecta.php";
+exigirLogin('Gerente');
+?>
 <!DOCTYPE html>
-    <html lang="pt-br">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>System Of a Car</title>
-        <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css">
-    </head>
-    <body>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Funcionário — System Of a Car</title>
+    <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css">
+</head>
+<body class="locacao-page">
+<div class="locacao-container">
+    <h1><span class="accent"></span>Cadastrar Funcionário</h1>
 
-        <div class="container">
-            <h1>Cadastro de Funcionarios</h1>
-            <form method="post" action="processaFuncionarios.php">
-                <label for="nome">Nome:</label>
-                <input type="text" name="nome" required>
+    <?php if (!empty($_GET['erro'])): ?>
+    <div class="msg-erro">❌ Erro: <?= htmlspecialchars($_GET['erro']) ?></div>
+    <?php endif; ?>
+    <?php if (!empty($_GET['msg'])): ?>
+    <div class="msg-sucesso">✅ Funcionário cadastrado com sucesso!</div>
+    <?php endif; ?>
 
-                <label for="cargo">Cargo:</label>
-                <input type="text" name="cargo" required>
-
-                <label for="cpf">CPF:</label>
-                <input type="text" name="cpf" required>
-
-                <label for="pass">password:</label>
-                <input type="text" name="pass" required>
-
-                <label for="telefone">Telefone:</label>
-                <input type="text" name="telefone" required>
-
-                <label for="email">E-mail:</label>
-                <input type="text" name="email" required>
-
-                <input type="submit" value="Enviar">
-            </form>
-            <form action="../../Senai.SistemOfACar.html/gerente/inicialGerente.php">
-                <input type="submit" value="Voltar">
-            </form>
+    <form action="processaFuncionarios.php" method="POST">
+        <div class="form-grid">
+            <div class="col-full">
+                <label>Nome completo *</label>
+                <input type="text" name="nome" required placeholder="Nome completo">
+            </div>
+            <div>
+                <label>CPF *</label>
+                <input type="text" name="cpf" placeholder="000.000.000-00" required maxlength="14">
+            </div>
+            <div>
+                <label>Cargo *</label>
+                <select name="cargo" required>
+                    <option value="">— Selecione —</option>
+                    <option value="Funcionario">Funcionário</option>
+                    <option value="Gerente">Gerente</option>
+                </select>
+            </div>
+            <div>
+                <label>Telefone</label>
+                <input type="tel" name="telefone" placeholder="(11) 99999-9999">
+            </div>
+            <div>
+                <label>E-mail</label>
+                <input type="email" name="email" placeholder="email@locadora.com">
+            </div>
+            <div>
+                <label>Data de Admissão</label>
+                <input type="date" name="dataAdmissao" value="<?= date('Y-m-d') ?>">
+            </div>
+            <div>
+                <label>Senha *</label>
+                <input type="password" name="senha" required placeholder="Senha de acesso">
+            </div>
         </div>
 
-    </body>
+        <button type="submit" class="btn-full" style="margin-top:20px">✅ Cadastrar Funcionário</button>
+    </form>
+
+    <a href="<?= voltarMenu() ?>"><button class="btn-ghost" style="width:100%;margin-top:8px">← Voltar</button></a>
+</div>
+</body>
 </html>

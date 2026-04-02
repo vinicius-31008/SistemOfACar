@@ -1,57 +1,80 @@
+<?php
+require_once "../auth.php";
+require_once "../conecta.php";
+exigirLogin('Gerente');
+?>
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>System Of a Car - Cadastro de Veículo</title>
+    <title>Cadastro de Veículo — System Of a Car</title>
     <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css">
 </head>
-<body>
+<body class="locacao-page">
+<div class="locacao-container">
+    <h1><span class="accent"></span>Cadastrar Veículo</h1>
 
-    <div class="container">
-        <h1>Cadastro de Veículo</h1>
-        <form method="post" action="processaVeiculos.php">
-            
-            <label for="placa">Placa (Formato Mercosul):</label>
-            <input type="text" name="placa" 
-                   pattern="[A-Z]{3}[0-9][A-Z][0-9]{2}" 
-                   title="Formato LLLNLNN (ex: ABC1D23)" 
-                   placeholder="ABC1D23" 
-                   maxlength="7" required>
+    <?php if (!empty($_GET['erro'])): ?>
+    <div class="msg-erro">❌ Erro: <?= htmlspecialchars($_GET['erro']) ?></div>
+    <?php endif; ?>
+    <?php if (!empty($_GET['msg'])): ?>
+    <div class="msg-sucesso">✅ Veículo cadastrado com sucesso!</div>
+    <?php endif; ?>
 
-            <label for="marca">Marca:</label>
-            <input type="text" name="marca" placeholder="Ex: Toyota, Fiat, VW" required>
+    <form action="processaVeiculos.php" method="POST">
+        <div class="form-grid">
+            <div>
+                <label>Placa *</label>
+                <input type="text" name="placa" placeholder="ABC-1234 ou ABC1D23" required maxlength="8" style="text-transform:uppercase">
+            </div>
+            <div>
+                <label>Marca *</label>
+                <input type="text" name="marca" placeholder="Ex: Toyota, Fiat, VW" required>
+            </div>
+            <div>
+                <label>Modelo *</label>
+                <select name="modelo" required>
+                    <option value="">— Selecione —</option>
+                    <option>Corolla</option><option>Hilux</option><option>Yaris</option>
+                    <option>Uno</option><option>Palio</option><option>Strada</option>
+                    <option>Gol</option><option>Polo</option><option>Virtus</option>
+                    <option>HB20</option><option>Creta</option><option>Tucson</option>
+                    <option>Onix</option><option>Cruze</option><option>S10</option>
+                    <option>Sandero</option><option>Duster</option><option>Kwid</option>
+                    <option value="Outro">Outro</option>
+                </select>
+            </div>
+            <div>
+                <label>Ano *</label>
+                <input type="number" name="ano" min="1990" max="2027" required placeholder="2024">
+            </div>
+            <div>
+                <label>Cor *</label>
+                <input type="text" name="cor" required placeholder="Ex: Branco, Prata">
+            </div>
+            <div>
+                <label>Categoria</label>
+                <select name="categoria">
+                    <option value="">— Selecione —</option>
+                    <option>Econômico</option>
+                    <option>Intermediário</option>
+                    <option>SUV</option>
+                    <option>Pickup</option>
+                    <option>Luxo</option>
+                    <option>Van / Utilitário</option>
+                </select>
+            </div>
+            <div>
+                <label>Valor da Diária (R$) *</label>
+                <input type="number" name="valorDiaria" step="0.01" min="0" required placeholder="0,00">
+            </div>
+        </div>
 
-            <label for="modelo">Tipo de Modelo:</label>
-            <select name="modelo" required>
-                <option value="" disabled selected>Selecione o tipo</option>
-                <option value="Hatch">Hatch</option>
-                <option value="Sedan">Sedan</option>
-                <option value="Pickup">Pickup</option>
-                <option value="SUV">SUV</option>
-                <option value="Sport">Sport</option>
-                <option value="Van">Van</option>
-                <option value="Coupe">Coupe</option>
-            </select>
+        <button type="submit" class="btn-full" style="margin-top:20px">✅ Cadastrar Veículo</button>
+    </form>
 
-            <label for="ano">Ano:</label>
-            <input type="number" name="ano" min="1900" max="2027" required>
-
-            <label for="cor">Cor:</label>
-            <input type="text" name="cor" required>
-
-            <label for="categoria">Categoria de Uso:</label>
-            <input type="text" name="categoria" placeholder="Ex: Econômico, Luxo, Comercial">
-
-            <label for="valorDiaria">Valor da Diária (R$):</label>
-            <input type="number" name="valorDiaria" step="0.01" min="0" required>
-
-            <input type="submit" value="Cadastrar Veículo">
-        </form>
-        <form action="../../Senai.SistemOfACar.html/gerente/inicialGerente.php">
-                <input type="submit" value="Voltar">
-            </form>
-    </div>
-
+    <a href="buscarVeiculo.php"><button class="btn-ghost" style="width:100%;margin-top:8px">← Ver Frota</button></a>
+</div>
 </body>
 </html>

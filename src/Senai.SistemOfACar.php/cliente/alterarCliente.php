@@ -1,62 +1,55 @@
+<?php
+require_once "../auth.php";
+require_once "../conecta.php";
+exigirLogin();
+$id = (int)($_GET['id'] ?? 0);
+$stmt = $conexao->prepare("SELECT * FROM Cliente WHERE IdCliente = ?");
+$stmt->bind_param("i", $id);
+$stmt->execute();
+$c = $stmt->get_result()->fetch_assoc();
+if (!$c) { header("Location: consultaLoteClientes.php"); exit(); }
+?>
 <!DOCTYPE html>
 <html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Alterar Cliente</title>
-    <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css">
-</head>
-<body>
-    <div class="container">
-        <h1>Alterar Cliente</h1>
-        <form method="POST" action="alterar1Cliente.php">
-            <table border="1">
-                <tr>
-                    <th>Codigo</th>
-                    <th>Nome</th>
-                    <th>Telefone</th>
-                    <th>CPF</th>
-                    <th>Email</th>
-                    <th>Data Nascimento</th>
-                    <th>CNH</th>
-                    <th>Endereço</th>
-                    <th>Confirmar</th>
-                </tr>
-                <?php
-                include "../conecta.php";
-
-                $id = $_GET["id"];
-                $query = mysqli_query($conexao, "SELECT IdCliente, Nome, Telefone, CPF, Email, DataNascimento, CNH, Endereco FROM Cliente WHERE IdCliente = '$id'") or die("Erro1000");
-
-                while ($saida = mysqli_fetch_array($query)) {
-                    $codigo = $saida[0];
-                    $nome = $saida[1];
-                    $telefone = $saida[2];
-                    $cpf = $saida[3];
-                    $email = $saida[4];
-                    $dataNascimento = $saida[5];
-                    $cnh = $saida[6];
-                    $endereco = $saida[7];
-                    
-
-                    echo "<tr>";
-                    echo "<input type='hidden' name='codigo' value='$codigo'>";
-                    echo "<td><input type='text' value='$codigo' disabled></td>";
-                    echo "<td><input type='text' name='nome' value='$nome'></td>";
-                    echo "<td><input type='text' name='telefone' value='$telefone'></td>";
-                    echo "<td><input type='text' name='cpf' value='$cpf'></td>";
-                    echo "<td><input type='text' name='email' value='$email'></td>";
-                    echo "<td><input type='text' name='datanascimento' value='$dataNascimento'></td>";
-                    echo "<td><input type='text' name='cnh' value='$cnh'></td>";
-                    echo "<td><input type='text' name='endereco' value='$endereco'></td>";
-                    echo "<td><input type='submit' value='OK'></td>";
-                    echo "</tr>";
-                }
-
-                mysqli_close($conexao);
-                ?>
-            </table>
-        </form>
-    </div>
-</body>
-</html>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Editar Cliente — System Of a Car</title>
+<link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css"></head>
+<body class="locacao-page">
+<div class="locacao-container">
+    <h1><span class="accent"></span>✏️ Editar Cliente</h1>
+    <form action="alterarClienteProcessa.php" method="POST">
+        <input type="hidden" name="id" value="<?= $c['IdCliente'] ?>">
+        <div class="form-grid">
+            <div class="col-full">
+                <label>Nome *</label>
+                <input type="text" name="nome" value="<?= htmlspecialchars($c['Nome']) ?>" required>
+            </div>
+            <div>
+                <label>CPF *</label>
+                <input type="text" name="cpf" value="<?= htmlspecialchars($c['CPF']) ?>" required>
+            </div>
+            <div>
+                <label>CNH *</label>
+                <input type="text" name="cnh" value="<?= htmlspecialchars($c['CNH']) ?>" required>
+            </div>
+            <div>
+                <label>Data de Nascimento *</label>
+                <input type="date" name="dataNasc" value="<?= $c['DataNascimento'] ?>" required>
+            </div>
+            <div>
+                <label>Telefone *</label>
+                <input type="text" name="telefone" value="<?= htmlspecialchars($c['Telefone']) ?>" required>
+            </div>
+            <div>
+                <label>E-mail</label>
+                <input type="email" name="email" value="<?= htmlspecialchars($c['Email']) ?>">
+            </div>
+            <div class="col-full">
+                <label>Endereço</label>
+                <input type="text" name="endereco" value="<?= htmlspecialchars($c['Endereco']) ?>">
+            </div>
+        </div>
+        <button type="submit" class="btn-full" style="margin-top:20px">💾 Salvar Alterações</button>
+    </form>
+    <a href="consultaLoteClientes.php"><button class="btn-ghost" style="width:100%;margin-top:8px">← Cancelar</button></a>
+</div></body></html>

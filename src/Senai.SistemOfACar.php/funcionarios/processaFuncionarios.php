@@ -1,34 +1,19 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>System Of a Car</title>
-    <link rel="stylesheet" href="../../Senai.SisteOfACar.css/style.css">
-</head>
-<body class="sucesso-page">
-
-    <div class="sucesso-container">
-        <form method="post" action="../../Senai.SistemOfACar.html/gerente/inicialGerente.html">
-            <h1>Cadastro do funcionário realizado!</h1>
-            <input type="submit" value="OK">
-        </form>
-    </div>
-
-</body>
-</html>
-
 <?php
-include "../conecta.php";
-$nome = $_POST["nome"];
-$telefone = $_POST["telefone"];
-$CPF = $_POST["cpf"];
-$senha = $_POST['pass'];
-$cargo = $_POST['cargo'];
-$email = $_POST["email"];
-$dataAtual = date("Y-m-d H:i:s");
-
-$query = mysqli_query($conn, "INSERT INTO funcionario (Nome, Telefone, CPF, Email, Cargo, DataAdmissao) 
-VALUES ('$nome', '$telefone', '$CPF', '$email', '$cargo', '$dataAtual');");
-mysqli_close($conn);
-?>
+require_once "../auth.php";
+require_once "../conecta.php";
+exigirLogin('Gerente');
+$nome         = trim($_POST['nome']);
+$cpf          = trim($_POST['cpf']);
+$cargo        = trim($_POST['cargo']);
+$telefone     = trim($_POST['telefone'] ?? '');
+$email        = trim($_POST['email'] ?? '');
+$dataAdmissao = $_POST['dataAdmissao'] ?? date('Y-m-d');
+$senha        = trim($_POST['senha']);
+$stmt = $conexao->prepare("INSERT INTO Funcionario (Nome, CPF, Senha, Cargo, Telefone, Email, Ativo, DataAdmissao) VALUES (?,?,?,?,?,?,1,?)");
+$stmt->bind_param("sssssss", $nome, $cpf, $senha, $cargo, $telefone, $email, $dataAdmissao);
+if ($stmt->execute()) {
+    header("Location: buscarFuncionario.php?msg=ok");
+} else {
+    header("Location: cadastroFuncionario.php?erro=" . urlencode($conexao->error));
+}
+exit();

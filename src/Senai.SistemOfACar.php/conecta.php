@@ -1,18 +1,15 @@
 <?php
+session_start();
 
-$host = "127.0.0.1";
-$user = "root";
+$host     = "127.0.0.1";
+$user     = "root";
 $password = "";
 $database = "sistemOfACar";
 
-$conexao = mysqli_connect($host, $user, $password);
+$conexao = new mysqli($host, $user, $password, $database);
 
-if (!$conexao) {
-    die("Erro de conexão: " . mysqli_connect_error());
+if ($conexao->connect_error) {
+    die("Erro de conexão: " . $conexao->connect_error);
 }
 
-mysqli_query($conexao, "CREATE DATABASE IF NOT EXISTS $database");
-
-mysqli_select_db($conexao, $database);
-
-return $conexao;
+$conexao->set_charset("utf8mb4");

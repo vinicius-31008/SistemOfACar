@@ -1,19 +1,12 @@
 INSERT INTO Funcionario (
-    Nome,
-    CPF,
-    Senha,
-    Cargo,
-    Telefone,
-    Email,
-    Ativo,
-    DataAdmissao
+    Nome, CPF, Senha, Cargo, Telefone, Email, Ativo, DataAdmissao
 ) VALUES (
-    'Jair Messias Bolsonaro',
-    '00050150101',
-    '123!',
+    'Administrador do Sistema',
+    '00000000000',
+    'admin123',
     'Gerente',
-    '(61) 99999-2022',
-    'jair.bolsonaro@gmail.com',
+    '(11) 99999-0000',
+    'admin@locadora.com',
     TRUE,
-    '2023-01-01'
+    CURDATE()
 );

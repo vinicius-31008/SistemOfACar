@@ -1,60 +1,47 @@
+<?php
+require_once "../auth.php";
+require_once "../conecta.php";
+exigirLogin('Gerente');
+$query = $conexao->query("SELECT IdPromocao, Descricao, Tipo, Valor, DataInicio, DataFim, Ativa FROM Promocao ORDER BY Ativa DESC, DataFim DESC");
+?>
 <!DOCTYPE html>
 <html lang="pt-br">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>System Of a Car</title>
-        <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css">
-    </head>
-    <body>
-        <div class="container">
-
-            <h1>Busca de Promoções</h1>
-
-            <p>Para poder acessar mais funções clique no codigo especifico de cada Promoção</p>
-
-            <?php
-            include "../conecta.php";
-
-            $query = mysqli_query($conexao, "SELECT IdPromocao, Descricao, Tipo, Valor, DataInicio, DataFim, Ativa FROM promocao");
-
-            echo ("<table border=1>");
-            echo ("<tr>
-            <th>Código</th>
-            <th>Descrição</th>
-            <th>Tipo</th>
-            <th>Valor</th>
-            <th>Data de inicio</th>
-            <th>Data de fim</th>
-            <th>Ativo</th></tr>");
-
-            while ($saida = mysqli_fetch_array($query)) {
-                $codigo = $saida[0];
-                $desc = $saida[1];
-                $tipo = $saida[2];
-                $valor = $saida[3];
-                $dataIni = $saida[4];
-                $dataFim = $saida[5];
-                $ativo = $saida[6];
-
-                echo ("<tr>");
-                echo ("<td><a href='PromocaoEspecifica.php?id=".$codigo."'>".$codigo."</a></td>");
-                echo ("<td>".$desc."</td>");
-                echo ("<td>".$tipo."</td>");
-                echo ("<td>".$valor."</td>");
-                echo ("<td>".$dataIni."</td>");
-                echo ("<td>".$dataFim."</td>");
-                echo ("<td>".$ativo."</td>");
-                echo ("</tr>");
-            }
-
-            echo ("</table>");
-            mysqli_close($conexao);
-            ?><br>
-
-            <form method="post" action="../../Senai.SistemOfACar.html/gerente/inicialGerente.php">
-                <input type="submit" value="Voltar">
-            </form>
-        </div>
-    </body>
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Promoções — System Of a Car</title>
+    <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css">
+</head>
+<body style="padding:28px 20px">
+<div class="container-wide">
+    <?php if (!empty($_GET['msg'])): ?><div class="msg-sucesso">✅ Operação realizada.</div><?php endif; ?>
+    <h1><span class="accent"></span>🏷️ Promoções</h1>
+    <div class="actions-bar" style="margin-bottom:16px">
+        <a href="cadastroPromocoes.php"><button>➕ Nova Promoção</button></a>
+        <a href="<?= voltarMenu() ?>"><button class="btn-ghost">← Menu</button></a>
+    </div>
+    <div class="tabela-wrap"><table>
+        <thead><tr><th>#</th><th>Descrição</th><th>Tipo</th><th>Valor</th><th>Início</th><th>Fim</th><th>Status</th><th>Ações</th></tr></thead>
+        <tbody>
+        <?php if ($query) while ($r = $query->fetch_assoc()): ?>
+        <tr>
+            <td><?= $r['IdPromocao'] ?></td>
+            <td><?= htmlspecialchars($r['Descricao']) ?></td>
+            <td><span class="badge" style="background:<?= $r['Tipo']==='Desconto'?'var(--success-bg);color:var(--success)':'var(--warn-bg);color:var(--warn)' ?>"><?= $r['Tipo'] ?></span></td>
+            <td>R$ <?= number_format($r['Valor'],2,',','.') ?></td>
+            <td><?= date('d/m/Y',strtotime($r['DataInicio'])) ?></td>
+            <td><?= date('d/m/Y',strtotime($r['DataFim'])) ?></td>
+            <td><span class="badge <?= $r['Ativa'] ? 'badge-ativa' : 'badge-inativo' ?>"><?= $r['Ativa'] ? 'Ativa' : 'Inativa' ?></span></td>
+            <td class="td-actions">
+                <a href="promocaoEspecifica.php?id=<?= $r['IdPromocao'] ?>">Ver</a>
+                <span class="sep">|</span>
+                <a href="promocoesAlterar.php?id=<?= $r['IdPromocao'] ?>">Editar</a>
+                <span class="sep">|</span>
+                <a href="promocaoExcluir.php?id=<?= $r['IdPromocao'] ?>" onclick="return confirm('Desativar promoção?')">Desativar</a>
+            </td>
+        </tr>
+        <?php endwhile; ?>
+        </tbody>
+    </table></div>
+</div>
+</body>
 </html>

@@ -1,83 +1,65 @@
+<?php
+require_once "../auth.php";
+require_once "../conecta.php";
+exigirLogin();
+$id = (int)($_GET['id'] ?? 0);
+$stmt = $conexao->prepare("SELECT * FROM Veiculo WHERE IdVeiculo = ?");
+$stmt->bind_param("i", $id);
+$stmt->execute();
+$v = $stmt->get_result()->fetch_assoc();
+if (!$v) { header("Location: buscarVeiculo.php"); exit(); }
+// Últimas locações do veículo
+$locacoes = $conexao->query("
+    SELECT l.IdLocacao, l.DataInicio, l.DataFimPrevista, l.Status, c.Nome AS NomeCliente
+    FROM LocacaoVeiculo lv
+    JOIN Locacao l ON l.IdLocacao = lv.IdLocacao
+    JOIN Cliente c ON c.IdCliente = l.IdCliente
+    WHERE lv.IdVeiculo = $id ORDER BY l.IdLocacao DESC LIMIT 8
+");
+?>
 <!DOCTYPE html>
 <html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>System Of a Car</title>
-    <link rel="stylesheet" href="../../Senai.SistemOfACar.css/">
-</head>
-<body>
-<div class="container">
-
-    <h1>Busca de Veículos</h1>
-
-    <p>Para poder acessar mais funções clique no código específico de cada veículo</p>
-
-    <?php
-    include "../conecta.php";
-
-    $id = $_GET["id"];
-    $query = mysqli_query(
-        $conexao,
-        "SELECT IdVeiculo, Placa, Marca, Modelo, Ano, Cor, Categoria, ValorDiaria, Status, Ativo 
-         FROM Veiculo WHERE IdVeiculo = '$id'"
-    );
-
-    echo ("<table border='1'>");
-    echo ("<tr>
-            <th>Código</th>
-            <th>Placa</th>
-            <th>Marca</th>
-            <th>Modelo</th>
-            <th>Ano</th>
-            <th>Cor</th>
-            <th>Categoria</th>
-            <th>Valor Diária</th>
-            <th>Status</th>
-            <th>Ativo</th>
-            <th>Excluir</th>
-            <th>Alterar</th>
-          </tr>");
-
-    while ($saida = mysqli_fetch_array($query)) {
-
-        $codigo      = $saida[0];
-        $placa       = $saida[1];
-        $marca       = $saida[2];
-        $modelo      = $saida[3];
-        $ano          = $saida[4];
-        $cor          = $saida[5];
-        $categoria    = $saida[6];
-        $valorDiaria  = $saida[7];
-        $status       = $saida[8];
-        $ativo        = $saida[9];
-
-        echo ("<tr>");
-        echo ("<td>".$codigo."</td>");
-        echo ("<td>".$placa."</td>");
-        echo ("<td>".$marca."</td>");
-        echo ("<td>".$modelo."</td>");
-        echo ("<td>".$ano."</td>");
-        echo ("<td>".$cor."</td>");
-        echo ("<td>".$categoria."</td>");
-        echo ("<td>R$ ".number_format($valorDiaria, 2, ',', '.')."</td>");
-        echo ("<td>".$status."</td>");
-        echo ("<td>".$ativo."</td>");
-        echo "<td><a class='sim' href='veiculoExcluir.php?id=$codigo'>SIM</a></td>";
-        echo "<td><a class='sim' href='veiculoAlterar.php?id=$codigo'>SIM</a></td>";
-        echo ("</tr>");
-    }
-
-    echo ("</table>");
-    mysqli_close($conexao);
-    ?>
-
-    <br>
-
-    <form method="post" action="../../Senai.SistemOfACar.html/gerente/inicialGerente.html">
-        <input type="submit" value="Voltar">
-    </form>
-
-</div>
-</body>
-</html>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Veículo — System Of a Car</title>
+<link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css"></head>
+<body style="padding:28px 20px">
+<div class="container-wide">
+    <h1><span class="accent"></span>🚗 <?= htmlspecialchars($v['Marca'].' '.$v['Modelo']) ?></h1>
+    <div class="info-card">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px 24px">
+            <p><strong>Placa:</strong> <?= htmlspecialchars($v['Placa']) ?></p>
+            <p><strong>Marca:</strong> <?= htmlspecialchars($v['Marca']) ?></p>
+            <p><strong>Modelo:</strong> <?= htmlspecialchars($v['Modelo']) ?></p>
+            <p><strong>Ano:</strong> <?= $v['Ano'] ?></p>
+            <p><strong>Cor:</strong> <?= htmlspecialchars($v['Cor']) ?></p>
+            <p><strong>Categoria:</strong> <?= htmlspecialchars($v['Categoria'] ?: '—') ?></p>
+            <p><strong>Diária:</strong> R$ <?= number_format($v['ValorDiaria'],2,',','.') ?></p>
+            <p><strong>Status:</strong> <span class="badge badge-<?= strtolower($v['Status']) ?>"><?= $v['Status'] ?></span></p>
+        </div>
+    </div>
+    <div class="actions-bar" style="margin-bottom:16px">
+        <?php if (isGerente()): ?>
+        <a href="veiculoAlterar.php?id=<?= $v['IdVeiculo'] ?>"><button>✏️ Editar</button></a>
+        <a href="../sinistro/cadastroSinistro.php?veiculo=<?= $v['IdVeiculo'] ?>"><button class="btn-secondary">⚠️ Registrar Sinistro</button></a>
+        <?php endif; ?>
+        <a href="buscarVeiculo.php"><button class="btn-ghost">← Frota</button></a>
+    </div>
+    <h1 style="font-size:18px;margin-bottom:12px"><span class="accent"></span>Últimas Locações</h1>
+    <div class="tabela-wrap"><table>
+        <thead><tr><th>#</th><th>Cliente</th><th>Início</th><th>Devolução Prevista</th><th>Status</th></tr></thead>
+        <tbody>
+        <?php if ($locacoes && $locacoes->num_rows > 0):
+            while ($l = $locacoes->fetch_assoc()): ?>
+        <tr>
+            <td><?= $l['IdLocacao'] ?></td>
+            <td><?= htmlspecialchars($l['NomeCliente']) ?></td>
+            <td><?= date('d/m/Y', strtotime($l['DataInicio'])) ?></td>
+            <td><?= date('d/m/Y', strtotime($l['DataFimPrevista'])) ?></td>
+            <td><span class="status-<?= strtolower($l['Status']) ?>"><?= $l['Status'] ?></span></td>
+        </tr>
+        <?php endwhile; else: ?>
+        <tr><td colspan="5" style="text-align:center;color:var(--silver);padding:20px">Nenhuma locação registrada.</td></tr>
+        <?php endif; ?>
+        </tbody>
+    </table></div>
+</div></body></html>

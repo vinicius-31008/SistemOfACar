@@ -1,36 +1,43 @@
 <!DOCTYPE html>
 <html lang="pt-br">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>System Of a Car</title>
-        <link rel="stylesheet" href="../Senai.SistemOfACar.css/style.css">
-    </head>
-    <body>
-
-    <div class="container">
-
-        <h2>Login</h2>
-        <form method="post" action="login.php">
-
-            <label for="usuario">Usuário</label>
-            <input type="text" id="usuario" name="usuario" required>
-
-            <label for="senha">Senha</label>
-            <input type="password" id="senha" name="senha" required>
-
-            <label for="tipo">Tipo de acesso</label>
-            <select name="tipo" id="tipo" required>
-                <option value="">Selecione</option>
-                <option value="Funcionario">Funcionário</option>
-                <option value="Gerente">Gerente</option>
-            </select>
-
-            <button type="submit">Entrar</button>
-
-        </form>
-
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Of a Car — Login</title>
+    <link rel="stylesheet" href="../Senai.SistemOfACar.css/style.css">
+</head>
+<body class="login-page">
+<div class="container">
+    <div class="brand-logo">
+        <div class="logo-icon">🚗</div>
+        <div class="logo-name">System Of a Car</div>
+        <div class="logo-sub">Locadora de Veículos</div>
     </div>
 
+    <?php if (isset($_GET['erro'])): ?>
+        <div class="msg-erro">
+            <?= $_GET['erro'] === 'cargo'
+                ? '⚠️ Cargo selecionado não corresponde ao cadastro.'
+                : '❌ CPF ou senha inválidos. Tente novamente.' ?>
+        </div>
+    <?php endif; ?>
+
+    <form method="post" action="../Senai.SistemOfACar.php/index.php">
+        <label for="usuario">CPF</label>
+        <input type="text" id="usuario" name="usuario" placeholder="000.000.000-00" required autocomplete="username">
+
+        <label for="senha">Senha</label>
+        <input type="password" id="senha" name="senha" required autocomplete="current-password">
+
+        <label for="tipo">Tipo de acesso</label>
+        <select name="tipo" id="tipo" required>
+            <option value="">— Selecione —</option>
+            <option value="Funcionario">Funcionário</option>
+            <option value="Gerente">Gerente</option>
+        </select>
+
+        <button type="submit" class="btn-full" style="margin-top:20px">Entrar →</button>
+    </form>
+</div>
 </body>
 </html>

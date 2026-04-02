@@ -1,32 +1,19 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>inclusao</title>
-        <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css">
-    </head>
-    <body>
-        <h1>Voce foi cadastrado com sucesso</h1>
-        <form method="POST" action="../../Senai.SistemOfACar.html/funcionario/inicialFuncionario.html">
-            <input type="submit" value="Voltar">
-        </form>
-    </body>
-</html>
 <?php
-include "../conecta.php";
-$nome = $_POST["nome"];
-$telefone = $_POST["telefone"];
-$cpf = $_POST["cpf"];
-$cnh = $_POST["cnh"];
-$email = $_POST["email"];
-$endereco = $_POST["endereco"];
-$dataNasc = $_POST["dataNasc"];
-
-
-
-
-$query = mysqli_query($conexao, "INSERT INTO Cliente (Nome, Telefone, CPF, CNH, Email, Endereco, DataNascimento) 
-VALUES ('$nome', '$telefone', '$cpf', '$cnh', '$email', '$endereco', '$dataNasc');");
-mysqli_close($conexao);
-?>
+require_once "../auth.php";
+require_once "../conecta.php";
+exigirLogin();
+$nome      = trim($_POST['nome']);
+$cpf       = trim($_POST['cpf']);
+$cnh       = trim($_POST['cnh']);
+$dataNasc  = $_POST['dataNasc'];
+$telefone  = trim($_POST['telefone']);
+$email     = trim($_POST['email'] ?? '');
+$endereco  = trim($_POST['endereco'] ?? '');
+$stmt = $conexao->prepare("INSERT INTO Cliente (Nome, CPF, CNH, DataNascimento, Telefone, Email, Endereco) VALUES (?,?,?,?,?,?,?)");
+$stmt->bind_param("sssssss", $nome, $cpf, $cnh, $dataNasc, $telefone, $email, $endereco);
+if ($stmt->execute()) {
+    header("Location: consultaLoteClientes.php?msg=ok");
+} else {
+    header("Location: cadastroCliente.php?erro=" . urlencode($conexao->error));
+}
+exit();

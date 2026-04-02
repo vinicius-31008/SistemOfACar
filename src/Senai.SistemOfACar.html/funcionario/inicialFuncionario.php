@@ -1,50 +1,61 @@
 <?php
-session_start();
+require_once '../../Senai.SistemOfACar.php/auth.php';
 require_once '../../Senai.SistemOfACar.php/conecta.php';
+exigirLogin();
 
-/* 1️⃣ Verifica se está logado */
-if (!isset($_SESSION['cpf']) || !isset($_SESSION['cargo'])) {
-    header("Location: ../../Senai.SistemOfACar.html/index.html");
-    exit();
-}
-
-/* 2️⃣ Verifica se o cargo é funcionario */
-if ($_SESSION['cargo'] != 'Funcionario') {
-    echo "Acesso negado.";
-    exit();
-}
-
-$cpf = $_SESSION['cpf'];
-
-/* 3️⃣ Busca dados no banco */
-$stmt = $conexao->prepare("SELECT Nome FROM Funcionario WHERE CPF = ?");
-$stmt->bind_param("s", $cpf);
-$stmt->execute();
-$resultado = $stmt->get_result();
-$dados = $resultado->fetch_assoc();
-
-if (!$dados) {
-    echo "Funcionário não encontrado.";
-    exit();
-}
-
-$_SESSION['nome'] = $dados['Nome'];
+$resAlertas = $conexao->query("SELECT COUNT(*) as qtd FROM AlertaAtraso WHERE Visualizado = 0");
+$qtdAlertas = $resAlertas ? (int)$resAlertas->fetch_assoc()['qtd'] : 0;
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>System Of a Car</title>
-        <link rel="stylesheet" href="../Senai.SistemOfACar.css/style.css">
-    </head>
-    <body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Funcionário — System Of a Car</title>
+    <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css">
+</head>
+<body class="menu-page">
+<div class="menu-container">
+    <div class="logout-area">
+        <a href="../../Senai.SistemOfACar.php/logout.php">Sair ↗</a>
+    </div>
 
-        <a href="cadastroCliente.php"><button>cadastro de cliente</button></a>
-        <a href="buscaCliente.php"><button>busca de cliente</button></a>
+    <div class="menu-boas-vindas">
+        <div class="logo-icon" style="width:44px;height:44px;font-size:20px;background:var(--red);border-radius:10px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px">🚗</div>
+        <div class="nome"><?= htmlspecialchars($_SESSION['nome']) ?></div>
+        <div class="cargo">Funcionário</div>
+    </div>
 
-        <a href="cadastroLocacao.php"><button>cadastro de locação</button></a>
-        <a href="buscaLocacao.php"><button>busca de locação</button></a>
-            
-    </body>
+    <?php if ($qtdAlertas > 0): ?>
+    <div class="alerta-banner">
+        ⚠️ <?= $qtdAlertas ?> locação(ões) em atraso!
+        <a href="../../Senai.SistemOfACar.php/locacao/alertasAtraso.php">Ver →</a>
+    </div>
+    <?php endif; ?>
+
+    <h3>🧑 Clientes</h3>
+    <div class="menu-btn-grid">
+        <a class="menu-btn" href="../../Senai.SistemOfACar.php/cliente/cadastroCliente.php"><span class="icon">➕</span> Cadastrar</a>
+        <a class="menu-btn" href="../../Senai.SistemOfACar.php/cliente/consultaLoteClientes.php"><span class="icon">🔍</span> Buscar</a>
+    </div>
+
+    <h3>📋 Locações</h3>
+    <div class="menu-btn-grid">
+        <a class="menu-btn" href="../../Senai.SistemOfACar.php/locacao/cadastroLocacao.php"><span class="icon">🆕</span> Nova Locação</a>
+        <a class="menu-btn" href="../../Senai.SistemOfACar.php/locacao/buscarLocacao.php"><span class="icon">🔍</span> Buscar</a>
+        <a class="menu-btn" href="../../Senai.SistemOfACar.php/devolucao/devolucao.php"><span class="icon">↩️</span> Devolução</a>
+        <a class="menu-btn" href="../../Senai.SistemOfACar.php/agendamento/cadastroAgendamento.php"><span class="icon">📅</span> Agendar</a>
+    </div>
+
+    <h3>🔧 Ocorrências</h3>
+    <div class="menu-btn-grid">
+        <a class="menu-btn" href="../../Senai.SistemOfACar.php/sinistro/cadastroSinistro.php"><span class="icon">📝</span> Registrar Sinistro</a>
+        <a class="menu-btn" href="../../Senai.SistemOfACar.php/sinistro/buscarSinistro.php"><span class="icon">🔍</span> Histórico</a>
+    </div>
+
+    <div style="margin-top: 24px;">
+        <a href="../../Senai.SistemOfACar.php/logout.php"><button class="btn-sair btn-full">Sair do Sistema</button></a>
+    </div>
+</div>
+</body>
 </html>

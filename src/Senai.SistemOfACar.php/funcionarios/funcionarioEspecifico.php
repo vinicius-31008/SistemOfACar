@@ -1,61 +1,35 @@
+<?php
+require_once "../auth.php";
+require_once "../conecta.php";
+exigirLogin('Gerente');
+$id = (int)($_GET['id'] ?? 0);
+$stmt = $conexao->prepare("SELECT IdFuncionario, Nome, CPF, Cargo, Telefone, Email, Ativo, DataAdmissao FROM Funcionario WHERE IdFuncionario = ?");
+$stmt->bind_param("i", $id);
+$stmt->execute();
+$f = $stmt->get_result()->fetch_assoc();
+if (!$f) { header("Location: buscarFuncionario.php"); exit(); }
+?>
 <!DOCTYPE html>
 <html lang="pt-br">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>System Of a Car</title>
-        <link rel="stylesheet" href="../Senai.SistemOfACar.css/style.css">
-    </head>
-    <body>
-
-        <div class="container">
-            <h1>Dados do funcionario</h1>
-            <table border=1>
-                <tr>
-                    <th>Código</th>
-                    <th>Nome</th>
-                    <th>CPF</th>
-                    <th>Telefone</th>
-                    <th>Email</th>
-                    <th>Ativo</th>
-                    <th>Data de admissão</th>
-                    <th>Excluir</th>
-                    <th>Alterar</th>
-                </tr>
-                <?php
-                include "../conecta.php";
-
-                $id = $_GET["id"];
-                $query = mysqli_query($conexao, "SELECT IdFuncionario, Nome, CPF, Cargo, Telefone, Email, Ativo, DataAdmissao FROM funcionario WHERE IdFuncionario = '$id'") or die ("Erro na consulta.");
-
-                while($saida = mysqli_fetch_array($query)){
-                    $codigo = $saida[0];
-                    $nome = $saida[1];
-                    $cpf = $saida[2];
-                    $cargo = $saida[3];
-                    $telefone = $saida[4];
-                    $email = $saida[5];
-                    $ativo = $saida[6];
-                    $dataAdmin = $saida[7];
-
-                    echo "<tr>";
-                    echo ("<td>".$nome."</td>");
-                    echo ("<td>".$cpf."</td>");
-                    echo ("<td>".$cargo."</td>");
-                    echo ("<td>".$telefone."</td>");
-                    echo ("<td>".$email."</td>");
-                    echo ("<td>".$ativo."</td>");
-                    echo ("<td>".$dataAdmin."</td>");
-                    echo "<td><a class='sim' href='funcionarioExcluir.php?id=$codigo'>SIM</a></td>";
-                    echo "<td><a class='sim' href='funcionarioAlterar.php?id=$codigo'>SIM</a></td>";
-                    echo "</tr>";
-                }
-
-                mysqli_close($conexao);
-                ?>
-            </table>
-        </div><br>
-
-        <a href="buscarFuncionario.php"><button>Voltar</button></a>            
-    </body>
-</html>
+<head><meta charset="UTF-8"><title>Funcionário — System Of a Car</title>
+<link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css"></head>
+<body class="locacao-page">
+<div class="locacao-container">
+    <h1><span class="accent"></span>👤 Ficha do Funcionário</h1>
+    <div class="info-card">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 24px">
+            <p><strong>Nome:</strong> <?= htmlspecialchars($f['Nome']) ?></p>
+            <p><strong>Cargo:</strong> <?= htmlspecialchars($f['Cargo']) ?></p>
+            <p><strong>CPF:</strong> <?= htmlspecialchars($f['CPF']) ?></p>
+            <p><strong>Telefone:</strong> <?= htmlspecialchars($f['Telefone'] ?: '—') ?></p>
+            <p><strong>E-mail:</strong> <?= htmlspecialchars($f['Email'] ?: '—') ?></p>
+            <p><strong>Admissão:</strong> <?= $f['DataAdmissao'] ? date('d/m/Y', strtotime($f['DataAdmissao'])) : '—' ?></p>
+        </div>
+        <p style="margin-top:8px"><span class="badge <?= $f['Ativo'] ? 'badge-ativo' : 'badge-inativo' ?>"><?= $f['Ativo'] ? 'Ativo' : 'Inativo' ?></span></p>
+    </div>
+    <div class="actions-bar">
+        <a href="funcionarioAlterar.php?id=<?= $f['IdFuncionario'] ?>"><button>✏️ Editar</button></a>
+        <a href="funcionarioExcluir.php?id=<?= $f['IdFuncionario'] ?>" onclick="return confirm('Desativar?')"><button class="btn-danger">Desativar</button></a>
+        <a href="buscarFuncionario.php"><button class="btn-ghost">← Voltar</button></a>
+    </div>
+</div></body></html>

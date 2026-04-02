@@ -1,63 +1,54 @@
+<?php
+require_once "../auth.php";
+require_once "../conecta.php";
+exigirLogin('Gerente');
+$id = (int)($_GET['id'] ?? 0);
+$stmt = $conexao->prepare("SELECT * FROM Funcionario WHERE IdFuncionario = ?");
+$stmt->bind_param("i", $id);
+$stmt->execute();
+$f = $stmt->get_result()->fetch_assoc();
+if (!$f) { header("Location: buscarFuncionario.php"); exit(); }
+?>
 <!DOCTYPE html>
 <html lang="pt-br">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>System Of a Car</title>
-        <link rel="stylesheet" href="../Senai.SistemOfACar.css/style.css">
-    </head>
-    <body>
-
-        <div class="container">
-        <h1>Alterar funcionario</h1>
-        <form method="POST" action="funcionarioAlterarProcessa.php">
-            <table border="1">
-                <tr>
-                    <th>Código</th>
-                    <th>Nome</th>
-                    <th>CPF</th>
-                    <th>Cargo</th>
-                    <th>Telefone</th>
-                    <th>Email</th>
-                    <th>Ativo</th>
-                    <th>Data de admissão</th>
-                    <th>Concluir</th>
-                </tr>
-                <?php
-                include "../conecta.php";
-
-                $id = $_GET["id"];
-                $query = mysqli_query($conexao, "SELECT IdFuncionario, Nome, CPF, Cargo, Telefone, Email, Ativo, DataAdmissao FROM funcionario WHERE IdFuncionario = '$id'") or die("Erro1000");
-
-                while ($saida = mysqli_fetch_array($query)) {
-                    $codigo = $saida[0];
-                    $nome = $saida[1];
-                    $cpf = $saida[2];
-                    $cargo = $saida[3];
-                    $telefone = $saida[4];
-                    $email = $saida[5];
-                    $ativo = $saida[6];
-                    $dataAdmin = $saida[7];
-
-                    echo "<tr>";
-                    echo "<input type='hidden' name='codigo' value='$codigo'>";
-                    echo "<td><input type='text' value='$codigo' disabled></td>";
-                    echo "<td><input type='text' name='nome' value='$nome'></td>";
-                    echo "<td><input type='text' name='cpf' value='$cpf'></td>";
-                    echo "<td><input type='text' name='cargo' value='$cargo'></td>";
-                    echo "<td><input type='text' name='telefone' value='$telefone'></td>";
-                    echo "<td><input type='text' name='email' value='$email'></td>";
-                    echo "<td><input type='text' name='ativo' value='$ativo'></td>";
-                    echo "<td><input type='text' name='data' value='$dataAdmin'></td>";
-                    echo "<td><input type='submit' value='OK'></td>";
-                    echo "</tr>";
-                }
-
-                mysqli_close($conexao);
-                ?>
-            </table>
-        </form>
-    </div>    
-    
-    </body>
-</html>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Editar Funcionário — System Of a Car</title>
+<link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css"></head>
+<body class="locacao-page">
+<div class="locacao-container">
+    <h1><span class="accent"></span>✏️ Editar Funcionário</h1>
+    <form action="funcionarioAlterarProcessa.php" method="POST">
+        <input type="hidden" name="id" value="<?= $f['IdFuncionario'] ?>">
+        <div class="form-grid">
+            <div class="col-full">
+                <label>Nome *</label>
+                <input type="text" name="nome" value="<?= htmlspecialchars($f['Nome']) ?>" required>
+            </div>
+            <div>
+                <label>Cargo *</label>
+                <select name="cargo" required>
+                    <option value="Funcionario" <?= $f['Cargo']==='Funcionario'?'selected':'' ?>>Funcionário</option>
+                    <option value="Gerente"     <?= $f['Cargo']==='Gerente'?'selected':'' ?>>Gerente</option>
+                </select>
+            </div>
+            <div>
+                <label>CPF *</label>
+                <input type="text" name="cpf" value="<?= htmlspecialchars($f['CPF']) ?>" required>
+            </div>
+            <div>
+                <label>Telefone</label>
+                <input type="tel" name="telefone" value="<?= htmlspecialchars($f['Telefone']) ?>">
+            </div>
+            <div>
+                <label>E-mail</label>
+                <input type="email" name="email" value="<?= htmlspecialchars($f['Email']) ?>">
+            </div>
+            <div>
+                <label>Nova Senha <small style="color:var(--silver)">(deixe vazio para manter)</small></label>
+                <input type="password" name="senha" placeholder="••••••••">
+            </div>
+        </div>
+        <button type="submit" class="btn-full" style="margin-top:20px">💾 Salvar Alterações</button>
+    </form>
+    <a href="buscarFuncionario.php"><button class="btn-ghost" style="width:100%;margin-top:8px">← Cancelar</button></a>
+</div></body></html>

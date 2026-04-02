@@ -1,31 +1,14 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>System Of a Car</title>
-        <link rel="stylesheet" href="../../Senai.SisteOfACar.css">
-    </head>
-    <body>
-        <div class="container">
-        <form method="post" action="../../Senai.SistemOfACar.html/gerente/inicialGerente.html">
-            <h1>Cadastro de promoções realizado!</h1>
-            <input type="submit" value="OK">
-        </form>
-    </div> 
-    </body>
-</html>
-
 <?php
-include "../conecta.php";
-$descricao = $_POST["descricao"];
-$tipo = $_POST["tipo"];
-$valor = $_POST["valor"];
-$dataIni = $_POST["dataIni"];
-$dataFim = $_POST["dataFim"];
-$ativo = $_POST["ativo"];
-
-$query = mysqli_query($conexao, "INSERT INTO promocao (Descricao, Tipo, Valor, DataInicio, DataFim, Ativa)
-VALUES ('$descricao', '$tipo', '$valor', '$dataIni', '$dataFim', '$ativo');");
-mysqli_close($conexao);
-?>
+require_once "../auth.php";
+require_once "../conecta.php";
+exigirLogin('Gerente');
+$descricao  = trim($_POST['descricao']);
+$tipo       = trim($_POST['tipo']);
+$valor      = (float)$_POST['valor'];
+$dataInicio = $_POST['dataInicio'];
+$dataFim    = $_POST['dataFim'];
+$stmt = $conexao->prepare("INSERT INTO Promocao (Descricao, Tipo, Valor, DataInicio, DataFim, Ativa) VALUES (?, ?, ?, ?, ?, 1)");
+$stmt->bind_param("ssdss", $descricao, $tipo, $valor, $dataInicio, $dataFim);
+$stmt->execute();
+header("Location: buscarPromocoes.php?msg=ok");
+exit();
