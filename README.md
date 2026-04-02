@@ -21,38 +21,7 @@
 - **Senha:** `admin123`
 - **Tipo:** Gerente
 
-## Módulos implementados
-
-### CRUD completo
-| Módulo | Listar | Cadastrar | Alterar | Desativar |
-|--------|--------|-----------|---------|-----------|
-| Clientes | ✅ | ✅ | ✅ | ✅ |
-| Funcionários | ✅ | ✅ | ✅ | ✅ |
-| Veículos | ✅ | ✅ | ✅ | ✅ |
-| Seguros | ✅ | ✅ | ✅ | ✅ |
-| Promoções | ✅ | ✅ | ✅ | ✅ |
-
-### Operacional
-| Módulo | Status |
-|--------|--------|
-| Nova Locação (com cálculo ao vivo) | ✅ |
-| Agendamento | ✅ |
-| Devolução (com cálculo de multa) | ✅ |
-| Impressão de Contrato | ✅ |
-| Registro de Sinistros | ✅ |
-| Busca de Locações (por cliente/CPF/placa/data) | ✅ |
-| Alertas de Atraso (com multa estimada) | ✅ |
-
-## Correções aplicadas na versão original
-- `conecta.php` — variável `$conn` renomeada para `$conexao` (consistência)
-- `processaFuncionarios.php` — `$_post` (bug fatal) corrigido para `$_POST`
-- `inclusaoLocacao.php` — estava vazio; lógica completa implementada
-- `consultaEscolhaLocacao.php` — variáveis `$Data inicio` com espaços corrigidas
-- `processaSeguro.php` — caminho do CSS estava errado (Senai.SisteOfACar)
-- Todos os INSERTs migraram de SQL concatenado para **prepared statements** (segurança)
-- Login agora usa `session_start()` com controle de sessão adequado
-
-## ⚠️ Nota de segurança
+##  Nota de segurança
 
 Este projeto é um sistema acadêmico/educacional. Para uso em produção, recomenda-se:
 
