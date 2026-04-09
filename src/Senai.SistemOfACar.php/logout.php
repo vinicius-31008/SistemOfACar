@@ -1,5 +1,5 @@
 <?php
 session_start();
 session_destroy();
-header("Location: ../Senai.SistemOfACar.html/index.html");
+header("Location: ../Senai.SistemOfACar.html/index.php");
 exit();

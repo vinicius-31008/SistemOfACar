@@ -4,12 +4,15 @@ require_once "../conecta.php";
 exigirLogin();
 
 $busca = isset($_GET['busca']) ? trim($_GET['busca']) : '';
-$where = '';
 if ($busca !== '') {
-    $b = $conexao->real_escape_string($busca);
-    $where = "WHERE Nome LIKE '%$b%' OR CPF LIKE '%$b%' OR Email LIKE '%$b%' OR Telefone LIKE '%$b%'";
+    $like = "%$busca%";
+    $stmt = $conexao->prepare("SELECT IdCliente, Nome, CPF, Telefone, Email, Ativo FROM Cliente WHERE Nome LIKE ? OR CPF LIKE ? OR Email LIKE ? OR Telefone LIKE ? ORDER BY Nome");
+    $stmt->bind_param("ssss", $like, $like, $like, $like);
+    $stmt->execute();
+    $query = $stmt->get_result();
+} else {
+    $query = $conexao->query("SELECT IdCliente, Nome, CPF, Telefone, Email, Ativo FROM Cliente ORDER BY Nome");
 }
-$query = $conexao->query("SELECT IdCliente, Nome, CPF, Telefone, Email, Ativo FROM Cliente $where ORDER BY Nome");
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -22,9 +25,7 @@ $query = $conexao->query("SELECT IdCliente, Nome, CPF, Telefone, Email, Ativo FR
 <body style="padding:28px 20px">
 <div class="container-wide">
     <?php if (!empty($_GET['msg'])): ?><div class="msg-sucesso">✅ Operação realizada com sucesso.</div><?php endif; ?>
-
     <h1><span class="accent"></span>Clientes</h1>
-
     <div class="search-bar">
         <form method="get" style="display:contents">
             <input type="text" name="busca" placeholder="Buscar por nome, CPF, e-mail ou telefone..." value="<?= htmlspecialchars($busca) ?>">
@@ -33,7 +34,6 @@ $query = $conexao->query("SELECT IdCliente, Nome, CPF, Telefone, Email, Ativo FR
         <a href="cadastroCliente.php"><button class="btn-secondary">➕ Novo Cliente</button></a>
         <a href="<?= voltarMenu() ?>"><button class="btn-ghost">← Menu</button></a>
     </div>
-
     <div class="tabela-wrap">
         <table>
             <thead>

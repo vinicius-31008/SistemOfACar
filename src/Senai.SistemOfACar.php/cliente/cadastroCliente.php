@@ -59,5 +59,6 @@ exigirLogin();
 
     <a href="<?= voltarMenu() ?>"><button class="btn-ghost" style="width:100%;margin-top:8px">← Voltar</button></a>
 </div>
+<script src="../../Senai.SistemOfACar.js/validacao.js"></script>
 </body>
 </html>

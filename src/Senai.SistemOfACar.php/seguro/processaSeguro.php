@@ -8,5 +8,6 @@ $valorDiaria= (float)$_POST['valorDiaria'];
 $stmt = $conexao->prepare("INSERT INTO Seguro (Nome, Descricao, ValorDiaria) VALUES (?, ?, ?)");
 $stmt->bind_param("ssd", $nome, $descricao, $valorDiaria);
 $stmt->execute();
+registrarAuditoria($conexao, 'INSERT', 'Seguro', $conexao->insert_id, "Cadastro: $nome");
 header("Location: buscarSeguro.php?msg=ok");
 exit();

@@ -1,5 +1,5 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) session_start();
 
 $host     = "127.0.0.1";
 $user     = "root";
@@ -13,3 +13,5 @@ if ($conexao->connect_error) {
 }
 
 $conexao->set_charset("utf8mb4");
+
+require_once __DIR__ . '/auditoria.php';

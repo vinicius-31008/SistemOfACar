@@ -7,7 +7,10 @@ $clientes  = $conexao->query("SELECT IdCliente, Nome, CPF FROM Cliente WHERE Ati
 $veiculos  = $conexao->query("SELECT IdVeiculo, Placa, Marca, Modelo, Ano, ValorDiaria FROM Veiculo WHERE Status = 'Disponivel' AND Ativo = 1 ORDER BY Marca");
 $seguros   = $conexao->query("SELECT IdSeguro, Nome, ValorDiaria FROM Seguro ORDER BY Nome");
 $hoje      = date('Y-m-d');
-$promocoes = $conexao->query("SELECT IdPromocao, Descricao, Tipo, Valor FROM Promocao WHERE Ativa = 1 AND DataInicio <= '$hoje' AND DataFim >= '$hoje'");
+$stmtPromo = $conexao->prepare("SELECT IdPromocao, Descricao, Tipo, Valor FROM Promocao WHERE Ativa = 1 AND DataInicio <= ? AND DataFim >= ?");
+$stmtPromo->bind_param("ss", $hoje, $hoje);
+$stmtPromo->execute();
+$promocoes = $stmtPromo->get_result();
 
 $idFuncionario = 0;
 if (isset($_SESSION['cpf'])) {
@@ -29,6 +32,10 @@ if (isset($_SESSION['cpf'])) {
 <body class="locacao-page">
 <div class="locacao-container">
     <h1><span class="accent"></span>📅 Agendar Locação</h1>
+
+    <?php if (!empty($_GET['erro'])): ?>
+    <div class="msg-erro">❌ <?= htmlspecialchars($_GET['erro']) ?></div>
+    <?php endif; ?>
 
     <div class="alerta-banner" style="border-color:#818cf8;background:#eef2ff;color:#3730a3">
         ℹ️ O agendamento reserva o veículo com status <strong>Agendada</strong>. A locação começa na data selecionada.
@@ -125,5 +132,6 @@ function calculaPreview() {
     document.getElementById('resumo').style.display='block';
 }
 </script>
+<script src="../../Senai.SistemOfACar.js/validacao.js"></script>
 </body>
 </html>

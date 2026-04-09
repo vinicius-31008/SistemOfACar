@@ -4,12 +4,15 @@ require_once "../conecta.php";
 exigirLogin('Gerente');
 
 $busca = isset($_GET['busca']) ? trim($_GET['busca']) : '';
-$where = '';
 if ($busca !== '') {
-    $b = $conexao->real_escape_string($busca);
-    $where = "WHERE Nome LIKE '%$b%' OR CPF LIKE '%$b%' OR Cargo LIKE '%$b%'";
+    $like = "%$busca%";
+    $stmt = $conexao->prepare("SELECT IdFuncionario, Nome, CPF, Cargo, Telefone, Email, Ativo FROM Funcionario WHERE Nome LIKE ? OR CPF LIKE ? OR Cargo LIKE ? ORDER BY Nome");
+    $stmt->bind_param("sss", $like, $like, $like);
+    $stmt->execute();
+    $query = $stmt->get_result();
+} else {
+    $query = $conexao->query("SELECT IdFuncionario, Nome, CPF, Cargo, Telefone, Email, Ativo FROM Funcionario ORDER BY Nome");
 }
-$query = $conexao->query("SELECT IdFuncionario, Nome, CPF, Cargo, Telefone, Email, Ativo FROM Funcionario $where ORDER BY Nome");
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -22,9 +25,7 @@ $query = $conexao->query("SELECT IdFuncionario, Nome, CPF, Cargo, Telefone, Emai
 <body style="padding:28px 20px">
 <div class="container-wide">
     <?php if (!empty($_GET['msg'])): ?><div class="msg-sucesso">✅ Operação realizada com sucesso.</div><?php endif; ?>
-
     <h1><span class="accent"></span>Funcionários</h1>
-
     <div class="search-bar">
         <form method="get" style="display:contents">
             <input type="text" name="busca" placeholder="Buscar por nome, CPF ou cargo..." value="<?= htmlspecialchars($busca) ?>">
@@ -33,7 +34,6 @@ $query = $conexao->query("SELECT IdFuncionario, Nome, CPF, Cargo, Telefone, Emai
         <a href="cadastroFuncionario.php"><button class="btn-secondary">➕ Novo Funcionário</button></a>
         <a href="<?= voltarMenu() ?>"><button class="btn-ghost">← Menu</button></a>
     </div>
-
     <div class="tabela-wrap">
         <table>
             <thead>

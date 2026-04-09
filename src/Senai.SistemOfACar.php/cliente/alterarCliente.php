@@ -52,4 +52,5 @@ if (!$c) { header("Location: consultaLoteClientes.php"); exit(); }
         <button type="submit" class="btn-full" style="margin-top:20px">💾 Salvar Alterações</button>
     </form>
     <a href="consultaLoteClientes.php"><button class="btn-ghost" style="width:100%;margin-top:8px">← Cancelar</button></a>
-</div></body></html>
+</div><script src="../../Senai.SistemOfACar.js/validacao.js"></script>
+</body></html>

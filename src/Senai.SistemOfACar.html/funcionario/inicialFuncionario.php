@@ -5,6 +5,10 @@ exigirLogin();
 
 $resAlertas = $conexao->query("SELECT COUNT(*) as qtd FROM AlertaAtraso WHERE Visualizado = 0");
 $qtdAlertas = $resAlertas ? (int)$resAlertas->fetch_assoc()['qtd'] : 0;
+
+$basePhp = '../../Senai.SistemOfACar.php';
+$baseCss = '../../Senai.SistemOfACar.css';
+$baseJs  = '../../Senai.SistemOfACar.js';
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -16,9 +20,7 @@ $qtdAlertas = $resAlertas ? (int)$resAlertas->fetch_assoc()['qtd'] : 0;
 </head>
 <body class="menu-page">
 <div class="menu-container">
-    <div class="logout-area">
-        <a href="../../Senai.SistemOfACar.php/logout.php">Sair ↗</a>
-    </div>
+    <?php require_once '../../Senai.SistemOfACar.php/header_interno.php'; ?>
 
     <div class="menu-boas-vindas">
         <div class="logo-icon" style="width:44px;height:44px;font-size:20px;background:var(--red);border-radius:10px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px">🚗</div>
@@ -43,7 +45,7 @@ $qtdAlertas = $resAlertas ? (int)$resAlertas->fetch_assoc()['qtd'] : 0;
     <div class="menu-btn-grid">
         <a class="menu-btn" href="../../Senai.SistemOfACar.php/locacao/cadastroLocacao.php"><span class="icon">🆕</span> Nova Locação</a>
         <a class="menu-btn" href="../../Senai.SistemOfACar.php/locacao/buscarLocacao.php"><span class="icon">🔍</span> Buscar</a>
-        <a class="menu-btn" href="../../Senai.SistemOfACar.php/devolucao/devolucao.php"><span class="icon">↩️</span> Devolução</a>
+        <a class="menu-btn" href="../../Senai.SistemOfACar.php/locacao/buscarLocacao.php"><span class="icon">↩️</span> Devolução</a>
         <a class="menu-btn" href="../../Senai.SistemOfACar.php/agendamento/cadastroAgendamento.php"><span class="icon">📅</span> Agendar</a>
     </div>
 

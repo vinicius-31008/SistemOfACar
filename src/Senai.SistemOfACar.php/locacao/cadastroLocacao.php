@@ -7,7 +7,10 @@ $clientes  = $conexao->query("SELECT IdCliente, Nome, CPF FROM Cliente WHERE Ati
 $veiculos  = $conexao->query("SELECT IdVeiculo, Placa, Marca, Modelo, Ano, ValorDiaria FROM Veiculo WHERE Status = 'Disponivel' AND Ativo = 1 ORDER BY Marca");
 $seguros   = $conexao->query("SELECT IdSeguro, Nome, ValorDiaria FROM Seguro ORDER BY Nome");
 $hoje      = date('Y-m-d');
-$promocoes = $conexao->query("SELECT IdPromocao, Descricao, Tipo, Valor FROM Promocao WHERE Ativa = 1 AND DataInicio <= '$hoje' AND DataFim >= '$hoje' ORDER BY Descricao");
+$stmtPromo = $conexao->prepare("SELECT IdPromocao, Descricao, Tipo, Valor FROM Promocao WHERE Ativa = 1 AND DataInicio <= ? AND DataFim >= ? ORDER BY Descricao");
+$stmtPromo->bind_param("ss", $hoje, $hoje);
+$stmtPromo->execute();
+$promocoes = $stmtPromo->get_result();
 
 $idFuncionario = 0;
 if (isset($_SESSION['cpf'])) {
@@ -134,5 +137,6 @@ function calculaPreview() {
     resumo.style.display='block';
 }
 </script>
+<script src="../../Senai.SistemOfACar.js/validacao.js"></script>
 </body>
 </html>

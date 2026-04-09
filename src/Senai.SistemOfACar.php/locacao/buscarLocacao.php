@@ -4,23 +4,36 @@ require_once "../conecta.php";
 exigirLogin();
 
 $busca = isset($_GET['busca']) ? trim($_GET['busca']) : '';
-$where = '';
-if ($busca !== '') {
-    $b = $conexao->real_escape_string($busca);
-    $where = "WHERE c.Nome LIKE '%$b%' OR c.CPF LIKE '%$b%' OR v.Placa LIKE '%$b%' OR l.IdLocacao = '$b'";
-}
 
-$query = $conexao->query("
-    SELECT l.IdLocacao, l.DataInicio, l.DataFimPrevista, l.DataFimReal,
-           l.Status, l.ValorPrevisto, l.ValorFinal,
-           c.Nome AS NomeCliente, v.Placa, v.Marca, v.Modelo
-    FROM Locacao l
-    JOIN Cliente c ON c.IdCliente = l.IdCliente
-    JOIN LocacaoVeiculo lv ON lv.IdLocacao = l.IdLocacao
-    JOIN Veiculo v ON v.IdVeiculo = lv.IdVeiculo
-    $where
-    ORDER BY l.IdLocacao DESC
-");
+if ($busca !== '') {
+    $like = "%$busca%";
+    $idBusca = (int)$busca;
+    $stmt = $conexao->prepare("
+        SELECT l.IdLocacao, l.DataInicio, l.DataFimPrevista, l.DataFimReal,
+               l.Status, l.ValorPrevisto, l.ValorFinal,
+               c.Nome AS NomeCliente, v.Placa, v.Marca, v.Modelo
+        FROM Locacao l
+        JOIN Cliente c ON c.IdCliente = l.IdCliente
+        JOIN LocacaoVeiculo lv ON lv.IdLocacao = l.IdLocacao
+        JOIN Veiculo v ON v.IdVeiculo = lv.IdVeiculo
+        WHERE c.Nome LIKE ? OR c.CPF LIKE ? OR v.Placa LIKE ? OR l.IdLocacao = ?
+        ORDER BY l.IdLocacao DESC
+    ");
+    $stmt->bind_param("sssi", $like, $like, $like, $idBusca);
+    $stmt->execute();
+    $query = $stmt->get_result();
+} else {
+    $query = $conexao->query("
+        SELECT l.IdLocacao, l.DataInicio, l.DataFimPrevista, l.DataFimReal,
+               l.Status, l.ValorPrevisto, l.ValorFinal,
+               c.Nome AS NomeCliente, v.Placa, v.Marca, v.Modelo
+        FROM Locacao l
+        JOIN Cliente c ON c.IdCliente = l.IdCliente
+        JOIN LocacaoVeiculo lv ON lv.IdLocacao = l.IdLocacao
+        JOIN Veiculo v ON v.IdVeiculo = lv.IdVeiculo
+        ORDER BY l.IdLocacao DESC
+    ");
+}
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">

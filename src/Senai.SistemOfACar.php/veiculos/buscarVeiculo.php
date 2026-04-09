@@ -4,12 +4,15 @@ require_once "../conecta.php";
 exigirLogin();
 
 $busca = isset($_GET['busca']) ? trim($_GET['busca']) : '';
-$where = '';
 if ($busca !== '') {
-    $b = $conexao->real_escape_string($busca);
-    $where = "WHERE Placa LIKE '%$b%' OR Marca LIKE '%$b%' OR Modelo LIKE '%$b%' OR Cor LIKE '%$b%'";
+    $like = "%$busca%";
+    $stmt = $conexao->prepare("SELECT IdVeiculo, Placa, Marca, Modelo, Ano, Cor, Categoria, ValorDiaria, Status, Ativo FROM Veiculo WHERE Placa LIKE ? OR Marca LIKE ? OR Modelo LIKE ? OR Cor LIKE ? ORDER BY Marca, Modelo");
+    $stmt->bind_param("ssss", $like, $like, $like, $like);
+    $stmt->execute();
+    $query = $stmt->get_result();
+} else {
+    $query = $conexao->query("SELECT IdVeiculo, Placa, Marca, Modelo, Ano, Cor, Categoria, ValorDiaria, Status, Ativo FROM Veiculo ORDER BY Marca, Modelo");
 }
-$query = $conexao->query("SELECT IdVeiculo, Placa, Marca, Modelo, Ano, Cor, Categoria, ValorDiaria, Status, Ativo FROM Veiculo $where ORDER BY Marca, Modelo");
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -22,9 +25,7 @@ $query = $conexao->query("SELECT IdVeiculo, Placa, Marca, Modelo, Ano, Cor, Cate
 <body style="padding:28px 20px">
 <div class="container-wide">
     <?php if (!empty($_GET['msg'])): ?><div class="msg-sucesso">✅ Operação realizada com sucesso.</div><?php endif; ?>
-
     <h1><span class="accent"></span>Frota de Veículos</h1>
-
     <div class="search-bar">
         <form method="get" style="display:contents">
             <input type="text" name="busca" placeholder="Buscar por placa, marca, modelo ou cor..." value="<?= htmlspecialchars($busca) ?>">
@@ -35,7 +36,6 @@ $query = $conexao->query("SELECT IdVeiculo, Placa, Marca, Modelo, Ano, Cor, Cate
         <?php endif; ?>
         <a href="<?= voltarMenu() ?>"><button class="btn-ghost">← Menu</button></a>
     </div>
-
     <div class="tabela-wrap">
         <table>
             <thead>

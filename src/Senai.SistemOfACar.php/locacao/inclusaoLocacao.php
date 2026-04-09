@@ -13,34 +13,54 @@ $idSeguro       = !empty($_POST['IdSeguro']) ? (int)$_POST['IdSeguro'] : null;
 $idPromocao     = !empty($_POST['IdPromocao']) ? (int)$_POST['IdPromocao'] : null;
 $diarias        = max(1, (int)ceil((strtotime($dataFim) - strtotime($dataInicio)) / 86400));
 
+// Verificar se veículo ainda está disponível (previne race condition)
+$stmtCheck = $conexao->prepare("SELECT Status FROM Veiculo WHERE IdVeiculo = ? AND Status = 'Disponivel' AND Ativo = 1");
+$stmtCheck->bind_param("i", $idVeiculo);
+$stmtCheck->execute();
+if ($stmtCheck->get_result()->num_rows === 0) {
+    header("Location: cadastroLocacao.php?erro=" . urlencode("Veículo não está mais disponível. Selecione outro."));
+    exit();
+}
+
 // Inserir locação
-$stmt = $conexao->prepare("INSERT INTO Locacao (IdCliente, IdFuncionario, DataInicio, DataFimPrevista, ValorPrevisto, Status) VALUES (?,?,?,?,?,'Ativa')");
-$stmt->bind_param("iissd", $idCliente, $idFuncionario, $dataInicio, $dataFim, $valorPrevisto);
+$stmt = $conexao->prepare("INSERT INTO Locacao (IdCliente, IdFuncionario, DataInicio, DataFimPrevista, ValorPrevisto, IdPromocao, Status) VALUES (?,?,?,?,?,?,'Ativa')");
+$stmt->bind_param("iissdi", $idCliente, $idFuncionario, $dataInicio, $dataFim, $valorPrevisto, $idPromocao);
 $stmt->execute();
 $idLocacao = $conexao->insert_id;
 
 // Vincular veículo
-$rv = $conexao->query("SELECT ValorDiaria FROM Veiculo WHERE IdVeiculo = $idVeiculo");
-$valorDiaria = $rv->fetch_assoc()['ValorDiaria'];
+$stmtV = $conexao->prepare("SELECT ValorDiaria FROM Veiculo WHERE IdVeiculo = ?");
+$stmtV->bind_param("i", $idVeiculo);
+$stmtV->execute();
+$valorDiaria = (float)$stmtV->get_result()->fetch_assoc()['ValorDiaria'];
+
 $stmt2 = $conexao->prepare("INSERT INTO LocacaoVeiculo (IdLocacao, IdVeiculo, ValorDiaria) VALUES (?, ?, ?)");
 $stmt2->bind_param("iid", $idLocacao, $idVeiculo, $valorDiaria);
 $stmt2->execute();
-$conexao->query("UPDATE Veiculo SET Status = 'Alugado' WHERE IdVeiculo = $idVeiculo");
+
+$stmtUV = $conexao->prepare("UPDATE Veiculo SET Status = 'Alugado' WHERE IdVeiculo = ?");
+$stmtUV->bind_param("i", $idVeiculo);
+$stmtUV->execute();
 
 // Seguro
 $valorSeguro = 0;
 if ($idSeguro) {
+    $stmt3 = $conexao->prepare("INSERT INTO LocacaoSeguro (IdLocacao, IdSeguro) VALUES (?, ?)");
     $stmt3->bind_param("ii", $idLocacao, $idSeguro);
     $stmt3->execute();
-    $rs = $conexao->query("SELECT ValorDiaria FROM Seguro WHERE IdSeguro = $idSeguro");
-    $valorSeguro = (float)$rs->fetch_assoc()['ValorDiaria'] * $diarias;
+    $stmtS = $conexao->prepare("SELECT ValorDiaria FROM Seguro WHERE IdSeguro = ?");
+    $stmtS->bind_param("i", $idSeguro);
+    $stmtS->execute();
+    $valorSeguro = (float)$stmtS->get_result()->fetch_assoc()['ValorDiaria'] * $diarias;
 }
 
 // Promoção
 $valorPromo = 0;
 if ($idPromocao) {
-    $rp = $conexao->query("SELECT Tipo, Valor FROM Promocao WHERE IdPromocao = $idPromocao");
-    $prom = $rp->fetch_assoc();
+    $stmtP = $conexao->prepare("SELECT Tipo, Valor FROM Promocao WHERE IdPromocao = ?");
+    $stmtP->bind_param("i", $idPromocao);
+    $stmtP->execute();
+    $prom = $stmtP->get_result()->fetch_assoc();
     $valorPromo = $prom['Tipo'] === 'Desconto' ? -(float)$prom['Valor'] : (float)$prom['Valor'];
 }
 
@@ -56,6 +76,8 @@ $numeroContrato = 'LOC-' . date('Y') . '-' . str_pad($idLocacao, 5, '0', STR_PAD
 $stmt5 = $conexao->prepare("INSERT INTO Contrato (IdLocacao, NumeroContrato) VALUES (?, ?)");
 $stmt5->bind_param("is", $idLocacao, $numeroContrato);
 $stmt5->execute();
+
+registrarAuditoria($conexao, 'INSERT', 'Locacao', $idLocacao, "Nova locação. Cliente=$idCliente, Veículo=$idVeiculo, Valor=$valorTotal");
 
 header("Location: contrato.php?id=$idLocacao");
 exit();

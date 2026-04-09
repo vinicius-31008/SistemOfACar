@@ -13,5 +13,6 @@ $endereco = trim($_POST['endereco'] ?? '');
 $stmt = $conexao->prepare("UPDATE Cliente SET Nome=?, CPF=?, CNH=?, DataNascimento=?, Telefone=?, Email=?, Endereco=? WHERE IdCliente=?");
 $stmt->bind_param("sssssssi", $nome, $cpf, $cnh, $dataNasc, $telefone, $email, $endereco, $id);
 $stmt->execute();
+registrarAuditoria($conexao, 'UPDATE', 'Cliente', $id, "Alteração: $nome");
 header("Location: consultaLoteClientes.php?msg=ok");
 exit();

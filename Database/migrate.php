@@ -11,6 +11,9 @@ if ($conexao->connect_error) {
 }
 $conexao->set_charset("utf8mb4");
 
+// Desabilitar exceções para tratar erros manualmente no migrador
+mysqli_report(MYSQLI_REPORT_OFF);
+
 // Criar banco se não existir
 $conexao->query("CREATE DATABASE IF NOT EXISTS `$database` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
 $conexao->select_db($database);

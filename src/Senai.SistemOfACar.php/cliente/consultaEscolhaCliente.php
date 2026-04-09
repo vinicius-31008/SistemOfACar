@@ -9,14 +9,17 @@ $stmt->bind_param("i", $id);
 $stmt->execute();
 $c = $stmt->get_result()->fetch_assoc();
 if (!$c) { header("Location: consultaLoteClientes.php"); exit(); }
-// Buscar locações do cliente
-$locacoes = $conexao->query("
+
+$stmtL = $conexao->prepare("
     SELECT l.IdLocacao, l.DataInicio, l.DataFimPrevista, l.Status, l.ValorPrevisto, l.ValorFinal, v.Placa, v.Marca, v.Modelo
     FROM Locacao l
     JOIN LocacaoVeiculo lv ON lv.IdLocacao = l.IdLocacao
     JOIN Veiculo v ON v.IdVeiculo = lv.IdVeiculo
-    WHERE l.IdCliente = $id ORDER BY l.IdLocacao DESC LIMIT 10
+    WHERE l.IdCliente = ? ORDER BY l.IdLocacao DESC LIMIT 10
 ");
+$stmtL->bind_param("i", $id);
+$stmtL->execute();
+$locacoes = $stmtL->get_result();
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -38,7 +41,6 @@ $locacoes = $conexao->query("
         </div>
         <p style="margin-top:8px"><span class="badge <?= $c['Ativo'] ? 'badge-ativo' : 'badge-inativo' ?>"><?= $c['Ativo'] ? 'Ativo' : 'Inativo' ?></span></p>
     </div>
-
     <div class="actions-bar" style="margin-bottom:16px">
         <a href="alterarCliente.php?id=<?= $c['IdCliente'] ?>"><button>✏️ Editar</button></a>
         <?php if (isGerente()): ?>
@@ -46,7 +48,6 @@ $locacoes = $conexao->query("
         <?php endif; ?>
         <a href="consultaLoteClientes.php"><button class="btn-ghost">← Voltar</button></a>
     </div>
-
     <h1 style="font-size:18px;margin-bottom:12px"><span class="accent"></span>Histórico de Locações</h1>
     <div class="tabela-wrap"><table>
         <thead><tr><th>#</th><th>Veículo</th><th>Início</th><th>Devolução Prevista</th><th>Status</th><th>Valor</th><th>Ações</th></tr></thead>

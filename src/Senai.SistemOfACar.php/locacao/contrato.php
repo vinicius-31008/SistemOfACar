@@ -6,7 +6,7 @@ exigirLogin();
 $id = (int)($_GET['id'] ?? 0);
 if (!$id) { header("Location: buscarLocacao.php"); exit(); }
 
-$query = $conexao->query("
+$stmt = $conexao->prepare("
     SELECT l.IdLocacao, l.DataInicio, l.DataFimPrevista, l.DataFimReal, l.ValorPrevisto, l.ValorFinal, l.Status,
            c.Nome AS NomeCliente, c.CPF, c.CNH, c.Telefone, c.Email, c.Endereco,
            f.Nome AS NomeFuncionario,
@@ -23,14 +23,17 @@ $query = $conexao->query("
     LEFT JOIN CalculoAluguel ca ON ca.IdLocacao = l.IdLocacao
     LEFT JOIN LocacaoSeguro ls ON ls.IdLocacao = l.IdLocacao
     LEFT JOIN Seguro s ON s.IdSeguro = ls.IdSeguro
-    WHERE l.IdLocacao = $id
+    WHERE l.IdLocacao = ?
     LIMIT 1
 ");
+$stmt->bind_param("i", $id);
+$stmt->execute();
+$result = $stmt->get_result();
 
-if (!$query || $query->num_rows === 0) {
+if (!$result || $result->num_rows === 0) {
     echo "<p style='font-family:sans-serif;padding:20px'>Locação não encontrada. <a href='buscarLocacao.php'>Voltar</a></p>"; exit();
 }
-$d = $query->fetch_assoc();
+$d = $result->fetch_assoc();
 function fmt($v) { return 'R$ ' . number_format((float)$v, 2, ',', '.'); }
 function fmtData($dt) { return $dt ? date('d/m/Y', strtotime($dt)) : '—'; }
 $valorExibido = $d['ValorFinal'] ?? $d['ValorTotal'] ?? $d['ValorPrevisto'];

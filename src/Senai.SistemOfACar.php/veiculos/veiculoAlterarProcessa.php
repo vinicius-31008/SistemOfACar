@@ -14,5 +14,6 @@ $status      = trim($_POST['status']);
 $stmt = $conexao->prepare("UPDATE Veiculo SET Placa=?, Marca=?, Modelo=?, Ano=?, Cor=?, Categoria=?, ValorDiaria=?, Status=? WHERE IdVeiculo=?");
 $stmt->bind_param("sssissdsi", $placa, $marca, $modelo, $ano, $cor, $categoria, $valorDiaria, $status, $id);
 $stmt->execute();
+registrarAuditoria($conexao, 'UPDATE', 'Veiculo', $id, "Alteração: $placa");
 header("Location: buscarVeiculo.php?msg=ok");
 exit();

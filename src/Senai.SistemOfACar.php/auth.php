@@ -7,7 +7,7 @@
 function exigirLogin(string $cargo = ''): void {
     if (session_status() === PHP_SESSION_NONE) session_start();
     if (!isset($_SESSION['cpf'])) {
-        header("Location: " . str_repeat("../", substr_count($_SERVER['PHP_SELF'], '/') - 2) . "Senai.SistemOfACar.html/index.html");
+        header("Location: " . str_repeat("../", substr_count($_SERVER['PHP_SELF'], '/') - 2) . "Senai.SistemOfACar.html/index.php");
         exit();
     }
     if ($cargo !== '' && strtolower($_SESSION['cargo']) !== strtolower($cargo)) {
@@ -19,7 +19,7 @@ function exigirLogin(string $cargo = ''): void {
 }
 
 function voltarMenu(): string {
-    if (!isset($_SESSION['cargo'])) return '../../Senai.SistemOfACar.html/index.html';
+    if (!isset($_SESSION['cargo'])) return '../../Senai.SistemOfACar.html/index.php';
     return strtolower($_SESSION['cargo']) === 'gerente'
         ? '../../Senai.SistemOfACar.html/gerente/inicialGerente.php'
         : '../../Senai.SistemOfACar.html/funcionario/inicialFuncionario.php';

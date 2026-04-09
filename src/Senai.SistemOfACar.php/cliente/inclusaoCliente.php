@@ -12,6 +12,7 @@ $endereco  = trim($_POST['endereco'] ?? '');
 $stmt = $conexao->prepare("INSERT INTO Cliente (Nome, CPF, CNH, DataNascimento, Telefone, Email, Endereco) VALUES (?,?,?,?,?,?,?)");
 $stmt->bind_param("sssssss", $nome, $cpf, $cnh, $dataNasc, $telefone, $email, $endereco);
 if ($stmt->execute()) {
+    registrarAuditoria($conexao, 'INSERT', 'Cliente', $conexao->insert_id, "Cadastro: $nome ($cpf)");
     header("Location: consultaLoteClientes.php?msg=ok");
 } else {
     header("Location: cadastroCliente.php?erro=" . urlencode($conexao->error));

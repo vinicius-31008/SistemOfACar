@@ -1,1 +1,1 @@
-<?php header("Location: index.html"); exit(); ?>
+<?php header("Location: index.php"); exit(); ?>

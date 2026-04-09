@@ -8,14 +8,17 @@ $stmt->bind_param("i", $id);
 $stmt->execute();
 $v = $stmt->get_result()->fetch_assoc();
 if (!$v) { header("Location: buscarVeiculo.php"); exit(); }
-// Últimas locações do veículo
-$locacoes = $conexao->query("
+
+$stmtL = $conexao->prepare("
     SELECT l.IdLocacao, l.DataInicio, l.DataFimPrevista, l.Status, c.Nome AS NomeCliente
     FROM LocacaoVeiculo lv
     JOIN Locacao l ON l.IdLocacao = lv.IdLocacao
     JOIN Cliente c ON c.IdCliente = l.IdCliente
-    WHERE lv.IdVeiculo = $id ORDER BY l.IdLocacao DESC LIMIT 8
+    WHERE lv.IdVeiculo = ? ORDER BY l.IdLocacao DESC LIMIT 8
 ");
+$stmtL->bind_param("i", $id);
+$stmtL->execute();
+$locacoes = $stmtL->get_result();
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">

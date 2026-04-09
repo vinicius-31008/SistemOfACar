@@ -1,5 +1,4 @@
 <?php
-session_start();
 require_once("conecta.php");
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
@@ -7,22 +6,47 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $senha = trim($_POST['senha']);
     $tipo  = trim($_POST['tipo']);
 
-    // CORREÇÃO: usar password_hash no futuro; por ora mantém compatível com dados existentes
-    $stmt = $conexao->prepare("SELECT Nome, Cargo FROM Funcionario WHERE CPF = ? AND Senha = ? AND Ativo = 1");
-    $stmt->bind_param("ss", $cpf, $senha);
+    $stmt = $conexao->prepare("SELECT Nome, Cargo, Senha FROM Funcionario WHERE CPF = ? AND Ativo = 1");
+    $stmt->bind_param("s", $cpf);
     $stmt->execute();
     $resultado = $stmt->get_result();
 
     if ($resultado->num_rows === 1) {
         $dados = $resultado->fetch_assoc();
-        $cargo = $dados['Cargo'];
 
-        if (strtolower($cargo) !== strtolower($tipo)) {
-            header("Location: ../Senai.SistemOfACar.html/index.html?erro=cargo");
+        // Verifica senha: bcrypt ou fallback texto puro (legado)
+        $senhaValida = false;
+        $senhaHash = $dados['Senha'];
+
+        if (substr($senhaHash, 0, 4) === '$2y$' || substr($senhaHash, 0, 4) === '$2b$') {
+            $senhaValida = password_verify($senha, $senhaHash);
+        } else {
+            // Senha legada em texto puro
+            $senhaValida = ($senha === $senhaHash);
+        }
+
+        if (!$senhaValida) {
+            header("Location: ../Senai.SistemOfACar.html/index.php?erro=login");
             exit();
         }
 
-        session_regenerate_id(true); // Previne session fixation
+        $cargo = $dados['Cargo'];
+
+        if (strtolower($cargo) !== strtolower($tipo)) {
+            header("Location: ../Senai.SistemOfACar.html/index.php?erro=cargo");
+            exit();
+        }
+
+        // Migra automaticamente para bcrypt se necessário
+        if (substr($senhaHash, 0, 4) !== '$2y$' || password_needs_rehash($senhaHash, PASSWORD_DEFAULT)) {
+            $novoHash = password_hash($senha, PASSWORD_DEFAULT);
+            $upd = $conexao->prepare("UPDATE Funcionario SET Senha = ? WHERE CPF = ?");
+            $upd->bind_param("ss", $novoHash, $cpf);
+            $upd->execute();
+            $upd->close();
+        }
+
+        session_regenerate_id(true);
         $_SESSION['cpf']   = $cpf;
         $_SESSION['cargo'] = $cargo;
         $_SESSION['nome']  = $dados['Nome'];
@@ -34,10 +58,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
         exit();
     } else {
-        header("Location: ../Senai.SistemOfACar.html/index.html?erro=login");
+        header("Location: ../Senai.SistemOfACar.html/index.php?erro=login");
         exit();
     }
 }
-// Acesso direto sem POST → redireciona para login
-header("Location: ../Senai.SistemOfACar.html/index.html");
+header("Location: ../Senai.SistemOfACar.html/index.php");
 exit();

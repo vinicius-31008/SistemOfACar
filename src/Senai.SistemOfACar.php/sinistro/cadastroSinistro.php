@@ -4,19 +4,22 @@ require_once "../conecta.php";
 exigirLogin();
 
 $idLocacao = (int)($_GET['id'] ?? 0);
-$origem    = $conexao->real_escape_string($_GET['origem'] ?? '');
+$origem    = htmlspecialchars($_GET['origem'] ?? '');
 
 $locacaoInfo = null;
 if ($idLocacao) {
-    $r = $conexao->query("
+    $stmtInfo = $conexao->prepare("
         SELECT l.IdLocacao, c.Nome AS NomeCliente, v.IdVeiculo, v.Placa, v.Marca, v.Modelo
         FROM Locacao l
         JOIN Cliente c ON c.IdCliente = l.IdCliente
         JOIN LocacaoVeiculo lv ON lv.IdLocacao = l.IdLocacao
         JOIN Veiculo v ON v.IdVeiculo = lv.IdVeiculo
-        WHERE l.IdLocacao = $idLocacao LIMIT 1
+        WHERE l.IdLocacao = ? LIMIT 1
     ");
-    if ($r && $r->num_rows > 0) $locacaoInfo = $r->fetch_assoc();
+    $stmtInfo->bind_param("i", $idLocacao);
+    $stmtInfo->execute();
+    $rInfo = $stmtInfo->get_result();
+    if ($rInfo && $rInfo->num_rows > 0) $locacaoInfo = $rInfo->fetch_assoc();
 }
 
 $veiculos = $conexao->query("SELECT IdVeiculo, Placa, Marca, Modelo FROM Veiculo WHERE Ativo = 1 ORDER BY Placa");
@@ -41,18 +44,15 @@ $locacoes = $conexao->query("
 <body class="locacao-page">
 <div class="locacao-container">
     <h1><span class="accent"></span>Registrar Ocorrência / Sinistro</h1>
-
     <?php if ($locacaoInfo): ?>
     <div class="alerta-banner">
         🔧 Registrando para: <strong><?= htmlspecialchars($locacaoInfo['Placa'].' '.$locacaoInfo['Marca'].' '.$locacaoInfo['Modelo']) ?></strong>
         — <?= htmlspecialchars($locacaoInfo['NomeCliente']) ?>
     </div>
     <?php endif; ?>
-
     <form action="processaSinistro.php" method="POST">
         <input type="hidden" name="origem" value="<?= htmlspecialchars($origem) ?>">
         <input type="hidden" name="idLocacaoOrigem" value="<?= $idLocacao ?>">
-
         <label>Veículo *</label>
         <select name="IdVeiculo" required>
             <option value="">— Selecione o veículo —</option>
@@ -62,7 +62,6 @@ $locacoes = $conexao->query("
             </option>
             <?php endwhile; ?>
         </select>
-
         <label>Vincular a Locação (opcional)</label>
         <select name="IdLocacao">
             <option value="">Sem vínculo com locação</option>
@@ -72,7 +71,6 @@ $locacoes = $conexao->query("
             </option>
             <?php endwhile; ?>
         </select>
-
         <div class="form-grid">
             <div>
                 <label>Tipo de Ocorrência *</label>
@@ -89,10 +87,8 @@ $locacoes = $conexao->query("
                 <input type="datetime-local" name="DataOcorrencia" value="<?= date('Y-m-d\TH:i') ?>" required>
             </div>
         </div>
-
         <label>Descrição detalhada *</label>
-        <textarea name="Descricao" rows="4" required placeholder="Descreva o que aconteceu, local, pessoas envolvidas..."></textarea>
-
+        <textarea name="Descricao" rows="4" required placeholder="Descreva o que aconteceu..."></textarea>
         <div class="form-grid">
             <div>
                 <label>Custo Estimado (R$)</label>
@@ -107,10 +103,8 @@ $locacoes = $conexao->query("
                 </select>
             </div>
         </div>
-
         <button type="submit" class="btn-full" style="margin-top:20px">📝 Registrar Ocorrência</button>
     </form>
-
     <a href="<?= voltarMenu() ?>"><button class="btn-ghost" style="width:100%;margin-top:8px">← Voltar</button></a>
 </div>
 </body>
