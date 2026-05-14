@@ -2,17 +2,27 @@
 require_once("conecta.php");
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $cpf   = trim($_POST['usuario']);
-    $senha = trim($_POST['senha']);
-    $tipo  = trim($_POST['tipo']);
+    $cpfRaw = trim($_POST['usuario']);
+    $senha  = trim($_POST['senha']);
+    $tipo   = trim($_POST['tipo']);
 
-    $stmt = $conexao->prepare("SELECT Nome, Cargo, Senha FROM Funcionario WHERE CPF = ? AND Ativo = 1");
-    $stmt->bind_param("s", $cpf);
+    // Normaliza CPF: remove pontos, traços, espaços
+    $cpfLimpo = preg_replace('/\D/', '', $cpfRaw);
+    // Formato com máscara para compatibilidade
+    $cpfFormatado = '';
+    if (strlen($cpfLimpo) === 11) {
+        $cpfFormatado = substr($cpfLimpo,0,3).'.'.substr($cpfLimpo,3,3).'.'.substr($cpfLimpo,6,3).'-'.substr($cpfLimpo,9,2);
+    }
+
+    // Busca por CPF limpo OU formatado (compatibilidade com dados antigos)
+    $stmt = $conexao->prepare("SELECT CPF, Nome, Cargo, Senha FROM Funcionario WHERE (CPF = ? OR CPF = ?) AND Ativo = 1");
+    $stmt->bind_param("ss", $cpfLimpo, $cpfFormatado);
     $stmt->execute();
     $resultado = $stmt->get_result();
 
     if ($resultado->num_rows === 1) {
         $dados = $resultado->fetch_assoc();
+        $cpfReal = $dados['CPF']; // CPF como está no banco
 
         // Verifica senha: bcrypt ou fallback texto puro (legado)
         $senhaValida = false;
@@ -21,7 +31,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         if (substr($senhaHash, 0, 4) === '$2y$' || substr($senhaHash, 0, 4) === '$2b$') {
             $senhaValida = password_verify($senha, $senhaHash);
         } else {
-            // Senha legada em texto puro
             $senhaValida = ($senha === $senhaHash);
         }
 
@@ -41,13 +50,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         if (substr($senhaHash, 0, 4) !== '$2y$' || password_needs_rehash($senhaHash, PASSWORD_DEFAULT)) {
             $novoHash = password_hash($senha, PASSWORD_DEFAULT);
             $upd = $conexao->prepare("UPDATE Funcionario SET Senha = ? WHERE CPF = ?");
-            $upd->bind_param("ss", $novoHash, $cpf);
+            $upd->bind_param("ss", $novoHash, $cpfReal);
             $upd->execute();
             $upd->close();
         }
 
         session_regenerate_id(true);
-        $_SESSION['cpf']   = $cpf;
+        $_SESSION['cpf']   = $cpfReal;
         $_SESSION['cargo'] = $cargo;
         $_SESSION['nome']  = $dados['Nome'];
 

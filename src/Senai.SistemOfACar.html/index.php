@@ -39,5 +39,15 @@
         <button type="submit" class="btn-full" style="margin-top:20px">Entrar →</button>
     </form>
 </div>
+<script>
+// Máscara de CPF no campo de login
+document.getElementById('usuario').addEventListener('input', function() {
+    var v = this.value.replace(/\D/g, '').substring(0, 11);
+    if (v.length > 9) v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+    else if (v.length > 6) v = v.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
+    else if (v.length > 3) v = v.replace(/(\d{3})(\d{1,3})/, '$1.$2');
+    this.value = v;
+});
+</script>
 </body>
 </html>

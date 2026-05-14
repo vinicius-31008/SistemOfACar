@@ -1,6 +1,7 @@
 <?php
 require_once "../auth.php";
 require_once "../conecta.php";
+require_once "../validacao_server.php";
 exigirLogin();
 
 $idCliente      = (int)$_POST['IdCliente'];
@@ -11,16 +12,25 @@ $dataFim        = $_POST['DataFimPrevista'];
 $valorPrevisto  = (float)$_POST['ValorPrevisto'];
 $idSeguro       = !empty($_POST['IdSeguro']) ? (int)$_POST['IdSeguro'] : null;
 $idPromocao     = !empty($_POST['IdPromocao']) ? (int)$_POST['IdPromocao'] : null;
-$diarias        = max(1, (int)ceil((strtotime($dataFim) - strtotime($dataInicio)) / 86400));
 
-// Verificar se veículo ainda está disponível (previne race condition)
+$erros = [];
+
+// Regras de negócio: datas
+if ($e = validarDatasLocacao($dataInicio, $dataFim)) $erros[] = $e;
+
+// Regras de negócio: status ativo
+if (!verificarAtivo($conexao, 'Cliente', 'IdCliente', $idCliente)) $erros[] = "Este cliente está desativado. Não é possível criar locação.";
+if (!verificarAtivo($conexao, 'Funcionario', 'IdFuncionario', $idFuncionario)) $erros[] = "Este funcionário está desativado.";
+
+// Veículo disponível
 $stmtCheck = $conexao->prepare("SELECT Status FROM Veiculo WHERE IdVeiculo = ? AND Status = 'Disponivel' AND Ativo = 1");
 $stmtCheck->bind_param("i", $idVeiculo);
 $stmtCheck->execute();
-if ($stmtCheck->get_result()->num_rows === 0) {
-    header("Location: cadastroLocacao.php?erro=" . urlencode("Veículo não está mais disponível. Selecione outro."));
-    exit();
-}
+if ($stmtCheck->get_result()->num_rows === 0) $erros[] = "Veículo não está disponível ou está desativado.";
+
+if (!empty($erros)) redirecionarComErro("cadastroLocacao.php", $erros);
+
+$diarias = max(1, (int)ceil((strtotime($dataFim) - strtotime($dataInicio)) / 86400));
 
 // Inserir locação
 $stmt = $conexao->prepare("INSERT INTO Locacao (IdCliente, IdFuncionario, DataInicio, DataFimPrevista, ValorPrevisto, IdPromocao, Status) VALUES (?,?,?,?,?,?,'Ativa')");

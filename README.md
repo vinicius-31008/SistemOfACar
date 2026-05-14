@@ -10,7 +10,7 @@
 1. Clone/copie a pasta `SistemOfACar_completo` para o DocumentRoot do servidor (ex: `htdocs/` ou `www/`)
 2. Crie o banco de dados executando as migrations em ordem:
    ```
-   php Database/migrate.php
+   & "C:\wamp64\bin\php\php8.2.26\php.exe" Database/migrate.php
    ```
    Ou execute manualmente os arquivos `.sql` em `Database/migrations/` na ordem numérica.
 3. Ajuste as credenciais do banco em `src/Senai.SistemOfACar.php/conecta.php`
@@ -21,38 +21,7 @@
 - **Senha:** `admin123`
 - **Tipo:** Gerente
 
-## Módulos implementados
-
-### CRUD completo
-| Módulo | Listar | Cadastrar | Alterar | Desativar |
-|--------|--------|-----------|---------|-----------|
-| Clientes | ✅ | ✅ | ✅ | ✅ |
-| Funcionários | ✅ | ✅ | ✅ | ✅ |
-| Veículos | ✅ | ✅ | ✅ | ✅ |
-| Seguros | ✅ | ✅ | ✅ | ✅ |
-| Promoções | ✅ | ✅ | ✅ | ✅ |
-
-### Operacional
-| Módulo | Status |
-|--------|--------|
-| Nova Locação (com cálculo ao vivo) | ✅ |
-| Agendamento | ✅ |
-| Devolução (com cálculo de multa) | ✅ |
-| Impressão de Contrato | ✅ |
-| Registro de Sinistros | ✅ |
-| Busca de Locações (por cliente/CPF/placa/data) | ✅ |
-| Alertas de Atraso (com multa estimada) | ✅ |
-
-## Correções aplicadas na versão original
-- `conecta.php` — variável `$conn` renomeada para `$conexao` (consistência)
-- `processaFuncionarios.php` — `$_post` (bug fatal) corrigido para `$_POST`
-- `inclusaoLocacao.php` — estava vazio; lógica completa implementada
-- `consultaEscolhaLocacao.php` — variáveis `$Data inicio` com espaços corrigidas
-- `processaSeguro.php` — caminho do CSS estava errado (Senai.SisteOfACar)
-- Todos os INSERTs migraram de SQL concatenado para **prepared statements** (segurança)
-- Login agora usa `session_start()` com controle de sessão adequado
-
-## ⚠️ Nota de segurança
+##  Nota de segurança
 
 Este projeto é um sistema acadêmico/educacional. Para uso em produção, recomenda-se:
 
@@ -62,6 +31,5 @@ Este projeto é um sistema acadêmico/educacional. Para uso em produção, recom
 4. **Validação de CPF/CNH**: adicionar validação de formato no backend
 
 ----------------------------------------------------------------------------------------------------
-Rode esse comando:
 
-& "C:\wamp64\bin\php\php8.2.26\php.exe" Database/migrate.php
+bancoParaDemo.sql Reinicia o banco, o adm padrão: 00000000000, admin123 deixa de existir. Funcionamento continua o mesmo.

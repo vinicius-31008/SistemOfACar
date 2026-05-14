@@ -16,6 +16,9 @@ if (!$v) { header("Location: buscarVeiculo.php"); exit(); }
 <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css"></head>
 <body class="locacao-page">
 <div class="locacao-container">
+    <?php if (!empty($_GET["erro"])): ?>
+    <div class="msg-erro">❌ <?= htmlspecialchars($_GET["erro"]) ?></div>
+    <?php endif; ?>
     <h1><span class="accent"></span>✏️ Editar Veículo</h1>
     <form action="veiculoAlterarProcessa.php" method="POST">
         <input type="hidden" name="id" value="<?= $v['IdVeiculo'] ?>">

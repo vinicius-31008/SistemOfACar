@@ -16,6 +16,9 @@ if (!$f) { header("Location: buscarFuncionario.php"); exit(); }
 <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css"></head>
 <body class="locacao-page">
 <div class="locacao-container">
+    <?php if (!empty($_GET["erro"])): ?>
+    <div class="msg-erro">❌ <?= htmlspecialchars($_GET["erro"]) ?></div>
+    <?php endif; ?>
     <h1><span class="accent"></span>✏️ Editar Funcionário</h1>
     <form action="funcionarioAlterarProcessa.php" method="POST">
         <input type="hidden" name="id" value="<?= $f['IdFuncionario'] ?>">
@@ -51,4 +54,5 @@ if (!$f) { header("Location: buscarFuncionario.php"); exit(); }
         <button type="submit" class="btn-full" style="margin-top:20px">💾 Salvar Alterações</button>
     </form>
     <a href="buscarFuncionario.php"><button class="btn-ghost" style="width:100%;margin-top:8px">← Cancelar</button></a>
-</div></body></html>
+</div><script src="../../Senai.SistemOfACar.js/validacao.js"></script>
+</body></html>
