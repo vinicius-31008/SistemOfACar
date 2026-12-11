@@ -2,9 +2,9 @@
 require_once("conecta.php");
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $cpfRaw = trim($_POST['usuario']);
-    $senha  = trim($_POST['senha']);
-    $tipo   = trim($_POST['tipo']);
+    $cpfRaw = trim($_POST['usuario'] ?? '');
+    $senha  = trim($_POST['senha'] ?? '');
+    $tipo   = trim($_POST['tipo'] ?? '');
 
     // Normaliza CPF: remove pontos, traços, espaços
     $cpfLimpo = preg_replace('/\D/', '', $cpfRaw);

@@ -27,8 +27,9 @@ $locacoes = $stmtL->get_result();
 <title>Cliente — System Of a Car</title>
 <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css"></head>
 <body style="padding:28px 20px">
+<?php require_once __DIR__ . '/../header_interno.php'; ?>
 <div class="container-wide">
-    <h1><span class="accent"></span>🧑 Ficha do Cliente</h1>
+    <h1><span class="accent"></span>Ficha do Cliente</h1>
     <div class="info-card">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 24px">
             <p><strong>Nome:</strong> <?= htmlspecialchars($c['Nome']) ?></p>
@@ -42,7 +43,7 @@ $locacoes = $stmtL->get_result();
         <p style="margin-top:8px"><span class="badge <?= $c['Ativo'] ? 'badge-ativo' : 'badge-inativo' ?>"><?= $c['Ativo'] ? 'Ativo' : 'Inativo' ?></span></p>
     </div>
     <div class="actions-bar" style="margin-bottom:16px">
-        <a href="alterarCliente.php?id=<?= $c['IdCliente'] ?>"><button>✏️ Editar</button></a>
+        <a href="alterarCliente.php?id=<?= $c['IdCliente'] ?>"><button>Editar</button></a>
         <?php if (isGerente()): ?>
         <a href="excluirCliente.php?id=<?= $c['IdCliente'] ?>" onclick="return confirm('Desativar?')"><button class="btn-danger">Desativar</button></a>
         <?php endif; ?>
@@ -60,8 +61,8 @@ $locacoes = $stmtL->get_result();
             <td><?= date('d/m/Y', strtotime($l['DataInicio'])) ?></td>
             <td><?= date('d/m/Y', strtotime($l['DataFimPrevista'])) ?></td>
             <td><span class="status-<?= $st ?>"><?= $l['Status'] ?></span></td>
-            <td>R$ <?= number_format((float)($l['ValorFinal'] ?? $l['ValorPrevisto']),2,',','.') ?></td>
-            <td><a href="../locacao/contrato.php?id=<?= $l['IdLocacao'] ?>">📄 Contrato</a></td>
+            <td>R$&nbsp;<?= number_format((float)($l['ValorFinal'] ?? $l['ValorPrevisto']),2,',','.') ?></td>
+            <td><a href="../locacao/contrato.php?id=<?= $l['IdLocacao'] ?>">Contrato</a></td>
         </tr>
         <?php endwhile; else: ?>
         <tr><td colspan="7" style="text-align:center;color:var(--silver);padding:20px">Nenhuma locação registrada.</td></tr>

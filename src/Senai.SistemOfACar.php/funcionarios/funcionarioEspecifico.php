@@ -14,8 +14,9 @@ if (!$f) { header("Location: buscarFuncionario.php"); exit(); }
 <head><meta charset="UTF-8"><title>Funcionário — System Of a Car</title>
 <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css"></head>
 <body class="locacao-page">
+<?php require_once __DIR__ . '/../header_interno.php'; ?>
 <div class="locacao-container">
-    <h1><span class="accent"></span>👤 Ficha do Funcionário</h1>
+    <h1><span class="accent"></span>Ficha do Funcionário</h1>
     <div class="info-card">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 24px">
             <p><strong>Nome:</strong> <?= htmlspecialchars($f['Nome']) ?></p>
@@ -28,7 +29,7 @@ if (!$f) { header("Location: buscarFuncionario.php"); exit(); }
         <p style="margin-top:8px"><span class="badge <?= $f['Ativo'] ? 'badge-ativo' : 'badge-inativo' ?>"><?= $f['Ativo'] ? 'Ativo' : 'Inativo' ?></span></p>
     </div>
     <div class="actions-bar">
-        <a href="funcionarioAlterar.php?id=<?= $f['IdFuncionario'] ?>"><button>✏️ Editar</button></a>
+        <a href="funcionarioAlterar.php?id=<?= $f['IdFuncionario'] ?>"><button>Editar</button></a>
         <a href="funcionarioExcluir.php?id=<?= $f['IdFuncionario'] ?>" onclick="return confirm('Desativar?')"><button class="btn-danger">Desativar</button></a>
         <a href="buscarFuncionario.php"><button class="btn-ghost">← Voltar</button></a>
     </div>

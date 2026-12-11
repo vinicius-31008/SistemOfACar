@@ -15,11 +15,12 @@ if (!$v) { header("Location: buscarVeiculo.php"); exit(); }
 <title>Editar Veículo — System Of a Car</title>
 <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css"></head>
 <body class="locacao-page">
+<?php require_once __DIR__ . '/../header_interno.php'; ?>
 <div class="locacao-container">
     <?php if (!empty($_GET["erro"])): ?>
-    <div class="msg-erro">❌ <?= htmlspecialchars($_GET["erro"]) ?></div>
+    <div class="msg-erro"><?= htmlspecialchars($_GET["erro"]) ?></div>
     <?php endif; ?>
-    <h1><span class="accent"></span>✏️ Editar Veículo</h1>
+    <h1><span class="accent"></span>Editar Veículo</h1>
     <form action="veiculoAlterarProcessa.php" method="POST">
         <input type="hidden" name="id" value="<?= $v['IdVeiculo'] ?>">
         <div class="form-grid">
@@ -65,7 +66,7 @@ if (!$v) { header("Location: buscarVeiculo.php"); exit(); }
                 </select>
             </div>
         </div>
-        <button type="submit" class="btn-full" style="margin-top:20px">💾 Salvar Alterações</button>
+        <button type="submit" class="btn-full" style="margin-top:20px">Salvar Alterações</button>
     </form>
     <a href="buscarVeiculo.php"><button class="btn-ghost" style="width:100%;margin-top:8px">← Cancelar</button></a>
 </div><script src="../../Senai.SistemOfACar.js/validacao.js"></script>

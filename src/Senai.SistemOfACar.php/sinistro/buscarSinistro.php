@@ -23,13 +23,14 @@ $query = $conexao->query("
     <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css">
 </head>
 <body style="padding:28px 20px">
+<?php require_once __DIR__ . '/../header_interno.php'; ?>
 <div class="container-wide">
-    <?php if (!empty($_GET['msg'])): ?><div class="msg-sucesso">✅ Ocorrência registrada com sucesso.</div><?php endif; ?>
+    <?php if (!empty($_GET['msg'])): ?><div class="msg-sucesso">Ocorrência registrada com sucesso.</div><?php endif; ?>
 
     <h1><span class="accent"></span>Ocorrências / Sinistros</h1>
 
     <div class="actions-bar" style="margin-bottom:16px">
-        <a href="cadastroSinistro.php"><button>📝 Registrar Nova Ocorrência</button></a>
+        <a href="cadastroSinistro.php"><button>Registrar Nova Ocorrência</button></a>
         <a href="<?= voltarMenu() ?>"><button class="btn-ghost">← Menu</button></a>
     </div>
 

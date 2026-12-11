@@ -25,7 +25,7 @@ switch ($tipo) {
         // Fill missing months
         $meses = [];
         for ($i = 5; $i >= 0; $i--) {
-            $m = date('Y-m', strtotime("-$i months"));
+            $m = date('Y-m', strtotime(date('Y-m-01') . " -$i months"));
             $meses[$m] = 0;
         }
         foreach ($rows as $r) {

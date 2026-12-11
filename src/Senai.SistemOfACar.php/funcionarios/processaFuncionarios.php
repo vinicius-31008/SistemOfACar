@@ -4,13 +4,14 @@ require_once "../conecta.php";
 require_once "../validacao_server.php";
 exigirLogin('Gerente');
 
-$nome         = trim($_POST['nome']);
-$cpf          = trim($_POST['cpf']);
-$cargo        = trim($_POST['cargo']);
+$nome         = trim($_POST['nome'] ?? '');
+$cpf          = formatarCPF($_POST['cpf'] ?? '');
+$cargo        = trim($_POST['cargo'] ?? '');
 $telefone     = trim($_POST['telefone'] ?? '');
 $email        = trim($_POST['email'] ?? '');
-$dataAdmissao = $_POST['dataAdmissao'] ?? date('Y-m-d');
-$senhaRaw     = trim($_POST['senha']);
+$dataAdmissao = trim($_POST['dataAdmissao'] ?? '');
+if (!dataValida($dataAdmissao)) $dataAdmissao = date('Y-m-d');
+$senhaRaw     = trim($_POST['senha'] ?? '');
 
 $erros = [];
 if ($e = validarNome($nome)) $erros[] = $e;
@@ -30,10 +31,11 @@ if (!empty($erros)) redirecionarComErro("cadastroFuncionario.php", $erros);
 $senha = password_hash($senhaRaw, PASSWORD_DEFAULT);
 $stmt = $conexao->prepare("INSERT INTO Funcionario (Nome, CPF, Senha, Cargo, Telefone, Email, Ativo, DataAdmissao) VALUES (?,?,?,?,?,?,1,?)");
 $stmt->bind_param("sssssss", $nome, $cpf, $senha, $cargo, $telefone, $email, $dataAdmissao);
-if ($stmt->execute()) {
+try {
+    $stmt->execute();
     registrarAuditoria($conexao, 'INSERT', 'Funcionario', $conexao->insert_id, "Cadastro: $nome ($cpf)");
     header("Location: buscarFuncionario.php?msg=ok");
-} else {
-    header("Location: cadastroFuncionario.php?erro=" . urlencode($conexao->error));
+} catch (mysqli_sql_exception $e) {
+    header("Location: cadastroFuncionario.php?erro=" . urlencode($e->getMessage()));
 }
 exit();

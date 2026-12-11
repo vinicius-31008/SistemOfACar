@@ -23,15 +23,17 @@ if ($busca !== '') {
     <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css">
 </head>
 <body style="padding:28px 20px">
+<?php require_once __DIR__ . '/../header_interno.php'; ?>
 <div class="container-wide">
-    <?php if (!empty($_GET['msg'])): ?><div class="msg-sucesso">✅ Operação realizada com sucesso.</div><?php endif; ?>
+    <?php if (!empty($_GET['msg'])): ?><div class="msg-sucesso">Operação realizada com sucesso.</div><?php endif; ?>
+    <?php if (!empty($_GET['erro'])): ?><div class="msg-erro"><?= htmlspecialchars($_GET['erro']) ?></div><?php endif; ?>
     <h1><span class="accent"></span>Funcionários</h1>
     <div class="search-bar">
         <form method="get" style="display:contents">
             <input type="text" name="busca" placeholder="Buscar por nome, CPF ou cargo..." value="<?= htmlspecialchars($busca) ?>">
-            <button type="submit">🔍 Buscar</button>
+            <button type="submit">Buscar</button>
         </form>
-        <a href="cadastroFuncionario.php"><button class="btn-secondary">➕ Novo Funcionário</button></a>
+        <a href="cadastroFuncionario.php"><button class="btn-secondary">Novo Funcionário</button></a>
         <a href="<?= voltarMenu() ?>"><button class="btn-ghost">← Menu</button></a>
     </div>
     <div class="tabela-wrap">

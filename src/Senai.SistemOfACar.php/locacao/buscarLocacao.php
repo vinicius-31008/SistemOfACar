@@ -1,7 +1,9 @@
 <?php
 require_once "../auth.php";
 require_once "../conecta.php";
+require_once "../validacao_server.php";
 exigirLogin();
+atualizarStatusLocacoes($conexao);
 
 $busca = isset($_GET['busca']) ? trim($_GET['busca']) : '';
 
@@ -44,17 +46,19 @@ if ($busca !== '') {
     <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css">
 </head>
 <body style="padding:28px 20px">
+<?php require_once __DIR__ . '/../header_interno.php'; ?>
 <div class="container-wide">
-    <?php if (!empty($_GET['msg'])): ?><div class="msg-sucesso">✅ Operação realizada com sucesso.</div><?php endif; ?>
+    <?php if (!empty($_GET['msg'])): ?><div class="msg-sucesso"><?= $_GET['msg'] === 'cancelado' ? 'Agendamento cancelado.' : 'Operação realizada com sucesso.' ?></div><?php endif; ?>
+    <?php if (!empty($_GET['erro'])): ?><div class="msg-erro"><?= htmlspecialchars($_GET['erro']) ?></div><?php endif; ?>
 
     <h1><span class="accent"></span>Locações</h1>
 
     <div class="search-bar">
         <form method="get" style="display:contents">
             <input type="text" name="busca" placeholder="Buscar por cliente, CPF, placa ou nº da locação..." value="<?= htmlspecialchars($busca) ?>">
-            <button type="submit">🔍 Buscar</button>
+            <button type="submit">Buscar</button>
         </form>
-        <a href="cadastroLocacao.php"><button class="btn-secondary">🆕 Nova Locação</button></a>
+        <a href="cadastroLocacao.php"><button class="btn-secondary">Nova Locação</button></a>
         <a href="<?= voltarMenu() ?>"><button class="btn-ghost">← Menu</button></a>
     </div>
 
@@ -78,14 +82,17 @@ if ($busca !== '') {
                 <td><?= date('d/m/Y', strtotime($r['DataInicio'])) ?></td>
                 <td><?= date('d/m/Y', strtotime($r['DataFimPrevista'])) ?></td>
                 <td><span class="status-<?= $st ?>"><?= $r['Status'] ?></span></td>
-                <td>R$ <?= number_format((float)($r['ValorFinal'] ?? $r['ValorPrevisto']), 2, ',', '.') ?></td>
+                <td>R$&nbsp;<?= number_format((float)($r['ValorFinal'] ?? $r['ValorPrevisto']), 2, ',', '.') ?></td>
                 <td class="td-actions">
-                    <a href="contrato.php?id=<?= $r['IdLocacao'] ?>">📄 Contrato</a>
-                    <?php if (in_array($r['Status'], ['Ativa','Atrasada','Agendada'])): ?>
+                    <a href="contrato.php?id=<?= $r['IdLocacao'] ?>">Contrato</a>
+                    <?php if (in_array($r['Status'], ['Ativa','Atrasada'])): ?>
                     <span class="sep">|</span>
-                    <a href="../devolucao/devolucao.php?id=<?= $r['IdLocacao'] ?>">↩ Devolver</a>
+                    <a href="../devolucao/devolucao.php?id=<?= $r['IdLocacao'] ?>">Devolver</a>
                     <span class="sep">|</span>
-                    <a href="../sinistro/cadastroSinistro.php?id=<?= $r['IdLocacao'] ?>">⚠ Sinistro</a>
+                    <a href="../sinistro/cadastroSinistro.php?id=<?= $r['IdLocacao'] ?>">Sinistro</a>
+                    <?php elseif ($r['Status'] === 'Agendada'): ?>
+                    <span class="sep">|</span>
+                    <a href="../devolucao/devolucao.php?id=<?= $r['IdLocacao'] ?>">Cancelar</a>
                     <?php endif; ?>
                 </td>
             </tr>

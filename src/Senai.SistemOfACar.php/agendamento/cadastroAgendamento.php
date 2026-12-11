@@ -30,15 +30,16 @@ if (isset($_SESSION['cpf'])) {
     <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css">
 </head>
 <body class="locacao-page">
+<?php require_once __DIR__ . '/../header_interno.php'; ?>
 <div class="locacao-container">
-    <h1><span class="accent"></span>📅 Agendar Locação</h1>
+    <h1><span class="accent"></span>Agendar Locação</h1>
 
     <?php if (!empty($_GET['erro'])): ?>
-    <div class="msg-erro">❌ <?= htmlspecialchars($_GET['erro']) ?></div>
+    <div class="msg-erro"><?= htmlspecialchars($_GET['erro']) ?></div>
     <?php endif; ?>
 
     <div class="alerta-banner" style="border-color:#818cf8;background:#eef2ff;color:#3730a3">
-        ℹ️ O agendamento reserva o veículo com status <strong>Agendada</strong>. A locação começa na data selecionada.
+        O agendamento reserva o veículo com status <strong>Agendada</strong>. A locação começa na data selecionada.
     </div>
 
     <form action="processaAgendamento.php" method="POST" id="formAgend">
@@ -78,7 +79,7 @@ if (isset($_SESSION['cpf'])) {
             <option value="">Sem seguro</option>
             <?php while ($s = $seguros->fetch_assoc()): ?>
             <option value="<?= $s['IdSeguro'] ?>" data-valor="<?= $s['ValorDiaria'] ?>">
-                🛡️ <?= htmlspecialchars($s['Nome']) ?> — R$ <?= number_format($s['ValorDiaria'],2,',','.') ?>/dia
+                <?= htmlspecialchars($s['Nome']) ?> — R$ <?= number_format($s['ValorDiaria'],2,',','.') ?>/dia
             </option>
             <?php endwhile; ?>
         </select>
@@ -88,13 +89,13 @@ if (isset($_SESSION['cpf'])) {
             <option value="">Sem promoção</option>
             <?php while ($p = $promocoes->fetch_assoc()): ?>
             <option value="<?= $p['IdPromocao'] ?>" data-tipo="<?= $p['Tipo'] ?>" data-valor="<?= $p['Valor'] ?>">
-                🏷️ <?= htmlspecialchars($p['Descricao']) ?>
+                <?= htmlspecialchars($p['Descricao']) ?>
             </option>
             <?php endwhile; ?>
         </select>
 
         <div id="resumo" class="resumo-calculo" style="display:none">
-            <h3>💰 RESUMO DO CÁLCULO</h3>
+            <h3>RESUMO DO CÁLCULO</h3>
             <div class="resumo-linha"><span>Diárias</span><span id="r-diarias">—</span></div>
             <div class="resumo-linha"><span>Valor veículo</span><span id="r-veiculo">—</span></div>
             <div class="resumo-linha"><span>Seguro</span><span id="r-seguro">—</span></div>
@@ -103,7 +104,7 @@ if (isset($_SESSION['cpf'])) {
         </div>
 
         <input type="hidden" name="ValorPrevisto" id="valorPrevisto">
-        <button type="submit" class="btn-full" style="margin-top:20px">📅 Confirmar Agendamento</button>
+        <button type="submit" class="btn-full" style="margin-top:20px">Confirmar Agendamento</button>
     </form>
     <a href="<?= voltarMenu() ?>"><button class="btn-ghost" style="width:100%;margin-top:8px">← Voltar</button></a>
 </div>

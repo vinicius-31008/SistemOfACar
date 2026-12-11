@@ -4,12 +4,12 @@ require_once "../conecta.php";
 require_once "../validacao_server.php";
 exigirLogin();
 
-$id       = (int)$_POST['id'];
-$nome     = trim($_POST['nome']);
-$cpf      = trim($_POST['cpf']);
-$cnh      = trim($_POST['cnh']);
-$dataNasc = $_POST['dataNasc'];
-$telefone = trim($_POST['telefone']);
+$id       = (int)($_POST['id'] ?? 0);
+$nome     = trim($_POST['nome'] ?? '');
+$cpf      = formatarCPF($_POST['cpf'] ?? '');
+$cnh      = trim($_POST['cnh'] ?? '');
+$dataNasc = trim($_POST['dataNasc'] ?? '');
+$telefone = trim($_POST['telefone'] ?? '');
 $email    = trim($_POST['email'] ?? '');
 $endereco = trim($_POST['endereco'] ?? '');
 

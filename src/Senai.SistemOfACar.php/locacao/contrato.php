@@ -47,15 +47,16 @@ $valorExibido = $d['ValorFinal'] ?? $d['ValorTotal'] ?? $d['ValorPrevisto'];
     <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css">
 </head>
 <body style="background:var(--mist);padding:24px 16px">
+<?php require_once __DIR__ . '/../header_interno.php'; ?>
 
 <?php if (!empty($_GET['msg'])): ?>
 <div style="max-width:760px;margin:0 auto 16px" class="msg-sucesso">
-    ✅ Devolução registrada com sucesso! Confira o contrato abaixo.
+    Devolução registrada com sucesso! Confira o contrato abaixo.
 </div>
 <?php endif; ?>
 
 <div class="contrato" id="contrato">
-    <h1><span style="color:var(--red)">🚗</span> CONTRATO DE LOCAÇÃO DE VEÍCULO</h1>
+    <h1><span style="color:var(--red)"></span> CONTRATO DE LOCAÇÃO DE VEÍCULO</h1>
     <p class="sub">
         Nº <?= htmlspecialchars($d['NumeroContrato'] ?? 'LOC-'.$id) ?> &nbsp;·&nbsp;
         Gerado em <?= fmtData($d['DataGeracao']) ?> &nbsp;·&nbsp;
@@ -144,7 +145,7 @@ $valorExibido = $d['ValorFinal'] ?? $d['ValorTotal'] ?? $d['ValorPrevisto'];
 </div>
 
 <div class="no-print" style="text-align:center;margin:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-    <button onclick="window.print()">🖨️ Imprimir Contrato</button>
+    <button onclick="window.print()">Imprimir Contrato</button>
     <a href="buscarLocacao.php"><button class="btn-secondary">Ver todas as Locações</button></a>
     <a href="<?= voltarMenu() ?>"><button class="btn-ghost">← Menu Principal</button></a>
 </div>

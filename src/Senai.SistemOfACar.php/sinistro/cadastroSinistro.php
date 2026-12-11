@@ -29,7 +29,7 @@ $locacoes = $conexao->query("
     JOIN Cliente c ON c.IdCliente = l.IdCliente
     JOIN LocacaoVeiculo lv ON lv.IdLocacao = l.IdLocacao
     JOIN Veiculo v ON v.IdVeiculo = lv.IdVeiculo
-    WHERE l.Status IN ('Ativa','Atrasada')
+    WHERE l.Status IN ('Ativa','Atrasada') OR l.IdLocacao = $idLocacao
     ORDER BY l.IdLocacao DESC
 ");
 ?>
@@ -42,14 +42,16 @@ $locacoes = $conexao->query("
     <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css">
 </head>
 <body class="locacao-page">
+<?php require_once __DIR__ . '/../header_interno.php'; ?>
 <div class="locacao-container">
     <h1><span class="accent"></span>Registrar Ocorrência / Sinistro</h1>
     <?php if ($locacaoInfo): ?>
     <div class="alerta-banner">
-        🔧 Registrando para: <strong><?= htmlspecialchars($locacaoInfo['Placa'].' '.$locacaoInfo['Marca'].' '.$locacaoInfo['Modelo']) ?></strong>
+        Registrando para: <strong><?= htmlspecialchars($locacaoInfo['Placa'].' '.$locacaoInfo['Marca'].' '.$locacaoInfo['Modelo']) ?></strong>
         — <?= htmlspecialchars($locacaoInfo['NomeCliente']) ?>
     </div>
     <?php endif; ?>
+    <?php if (!empty($_GET['erro'])): ?><div class="msg-erro"><?= htmlspecialchars($_GET['erro']) ?></div><?php endif; ?>
     <form action="processaSinistro.php" method="POST">
         <input type="hidden" name="origem" value="<?= htmlspecialchars($origem) ?>">
         <input type="hidden" name="idLocacaoOrigem" value="<?= $idLocacao ?>">
@@ -76,10 +78,10 @@ $locacoes = $conexao->query("
                 <label>Tipo de Ocorrência *</label>
                 <select name="Tipo" required>
                     <option value="">— Selecione —</option>
-                    <option value="Batida">🚗 Batida / Colisão</option>
-                    <option value="Manutencao">🔧 Manutenção Corretiva</option>
-                    <option value="Roubo">🔓 Roubo / Furto</option>
-                    <option value="Revisao">🔍 Revisão Programada</option>
+                    <option value="Batida">Batida / Colisão</option>
+                    <option value="Manutencao">Manutenção Corretiva</option>
+                    <option value="Roubo">Roubo / Furto</option>
+                    <option value="Revisao">Revisão Programada</option>
                 </select>
             </div>
             <div>
@@ -98,12 +100,12 @@ $locacoes = $conexao->query("
                 <label>Alterar status do veículo para</label>
                 <select name="NovoStatus">
                     <option value="">Manter status atual</option>
-                    <option value="Manutencao">🔧 Em Manutenção</option>
-                    <option value="Disponivel">✅ Disponível</option>
+                    <option value="Manutencao">Em Manutenção</option>
+                    <option value="Disponivel">Disponível</option>
                 </select>
             </div>
         </div>
-        <button type="submit" class="btn-full" style="margin-top:20px">📝 Registrar Ocorrência</button>
+        <button type="submit" class="btn-full" style="margin-top:20px">Registrar Ocorrência</button>
     </form>
     <a href="<?= voltarMenu() ?>"><button class="btn-ghost" style="width:100%;margin-top:8px">← Voltar</button></a>
 </div>

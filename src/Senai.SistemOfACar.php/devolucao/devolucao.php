@@ -7,7 +7,7 @@ $id = (int)($_GET['id'] ?? 0);
 if (!$id) { header("Location: ../locacao/buscarLocacao.php"); exit(); }
 
 $stmt = $conexao->prepare("
-    SELECT l.IdLocacao, l.DataInicio, l.DataFimPrevista, l.ValorPrevisto,
+    SELECT l.IdLocacao, l.DataInicio, l.DataFimPrevista, l.ValorPrevisto, l.Status,
            c.Nome AS NomeCliente,
            v.IdVeiculo, v.Placa, v.Marca, v.Modelo,
            ca.Diarias, ca.ValorDiarias, ca.ValorSeguro, ca.ValorPromocao, ca.ValorTotal,
@@ -25,7 +25,7 @@ $stmt->execute();
 $result = $stmt->get_result();
 
 if (!$result || $result->num_rows === 0) {
-    echo "<div style='font-family:sans-serif;padding:20px'><p>❌ Locação não encontrada ou já finalizada.</p><a href='../locacao/buscarLocacao.php'>← Voltar</a></div>";
+    echo "<div style='font-family:sans-serif;padding:20px'><p>Locação não encontrada ou já finalizada.</p><a href='../locacao/buscarLocacao.php'>← Voltar</a></div>";
     exit();
 }
 $d = $result->fetch_assoc();
@@ -33,6 +33,7 @@ $hoje = date('Y-m-d');
 $diasAtraso = max(0, (int)ceil((strtotime($hoje) - strtotime($d['DataFimPrevista'])) / 86400));
 $multaAtraso = $diasAtraso * (float)($d['ValorDiaria'] ?? 0) * 1.5;
 $totalFinal  = (float)($d['ValorTotal'] ?? 0) + $multaAtraso;
+$agendada    = $d['Status'] === 'Agendada';
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -43,8 +44,13 @@ $totalFinal  = (float)($d['ValorTotal'] ?? 0) + $multaAtraso;
     <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css">
 </head>
 <body class="locacao-page">
+<?php require_once __DIR__ . '/../header_interno.php'; ?>
 <div class="locacao-container">
-    <h1><span class="accent"></span>Registrar Devolução</h1>
+    <h1><span class="accent"></span><?= $agendada ? 'Cancelar Agendamento' : 'Registrar Devolução' ?></h1>
+
+    <?php if (!empty($_GET['erro'])): ?>
+    <div class="msg-erro"><?= htmlspecialchars($_GET['erro']) ?></div>
+    <?php endif; ?>
 
     <div class="info-card">
         <p><strong>Cliente:</strong> <?= htmlspecialchars($d['NomeCliente']) ?></p>
@@ -54,20 +60,27 @@ $totalFinal  = (float)($d['ValorTotal'] ?? 0) + $multaAtraso;
            Prevista: <?= date('d/m/Y', strtotime($d['DataFimPrevista'])) ?></p>
     </div>
 
+    <?php if ($agendada): ?>
+    <div class="alerta-banner" style="border-color:#818cf8;background:#eef2ff;color:#3730a3">
+        Esta locação ainda está <strong>agendada</strong> (o veículo não foi retirado). Confirmar irá <strong>cancelar</strong> o agendamento, sem cobrança.
+    </div>
+    <form action="processaDevolucao.php" method="POST" onsubmit="return confirm('Cancelar este agendamento?')">
+        <input type="hidden" name="IdLocacao" value="<?= $d['IdLocacao'] ?>">
+        <button type="submit" class="btn-full btn-danger" style="margin-top:20px">Cancelar Agendamento</button>
+    </form>
+    <?php else: ?>
+
     <?php if ($diasAtraso > 0): ?>
-    <div class="alerta-banner">
-        ⚠️ <?= $diasAtraso ?> dia(s) de atraso &mdash; Multa estimada: <strong>R$ <?= number_format($multaAtraso, 2, ',', '.') ?></strong>
+    <div class="alerta-banner" id="bannerAtraso">
+        <?= $diasAtraso ?> dia(s) de atraso &mdash; Multa estimada: <strong>R$ <?= number_format($multaAtraso, 2, ',', '.') ?></strong>
     </div>
     <?php endif; ?>
 
     <form action="processaDevolucao.php" method="POST" id="formDevolucao">
         <input type="hidden" name="IdLocacao" value="<?= $d['IdLocacao'] ?>">
-        <input type="hidden" name="IdVeiculo" value="<?= $d['IdVeiculo'] ?>">
-        <input type="hidden" name="MultaAtraso" value="<?= number_format($multaAtraso, 2, '.', '') ?>">
-        <input type="hidden" name="ValorFinal" value="<?= number_format($totalFinal, 2, '.', '') ?>">
 
         <label>Data de Devolução Real *</label>
-        <input type="date" name="DataFimReal" id="devolucao_dataFim" value="<?= $hoje ?>" required>
+        <input type="date" name="DataFimReal" id="devolucao_dataFim" value="<?= $hoje ?>" min="<?= substr($d['DataInicio'], 0, 10) ?>" required onchange="recalculaDevolucao()">
 
         <label>Observações / Condições do veículo na devolução</label>
         <textarea name="Observacoes" rows="3" placeholder="Ex: Veículo devolvido sem avarias, tanque cheio..."></textarea>
@@ -80,20 +93,35 @@ $totalFinal  = (float)($d['ValorTotal'] ?? 0) + $multaAtraso;
 
         <hr>
         <div class="resumo-calculo">
-            <h3>💰 Resumo Financeiro</h3>
+            <h3>Resumo Financeiro</h3>
             <div class="resumo-linha"><span>Valor base da locação</span><span>R$ <?= number_format((float)($d['ValorTotal'] ?? 0), 2, ',', '.') ?></span></div>
-            <?php if ($multaAtraso > 0): ?>
-            <div class="resumo-linha" style="color:#ff8a8a"><span>Multa por atraso (<?= $diasAtraso ?> dia(s) × 150%)</span><span>R$ <?= number_format($multaAtraso, 2, ',', '.') ?></span></div>
-            <?php endif; ?>
-            <div class="resumo-total"><span>Total Final</span><span class="valor">R$ <?= number_format($totalFinal, 2, ',', '.') ?></span></div>
+            <div class="resumo-linha" id="linhaMulta" style="color:#ff8a8a;<?= $multaAtraso > 0 ? '' : 'display:none' ?>"><span>Multa por atraso (<span id="diasMulta"><?= $diasAtraso ?></span> dia(s) × 150%)</span><span id="valorMulta">R$ <?= number_format($multaAtraso, 2, ',', '.') ?></span></div>
+            <div class="resumo-total"><span>Total Final</span><span class="valor" id="valorTotalFinal">R$ <?= number_format($totalFinal, 2, ',', '.') ?></span></div>
         </div>
 
         <div id="devolucao_erros" class="msg-erro" style="display:none"></div>
-        <button type="submit" class="btn-full" style="margin-top:20px">✅ Confirmar Devolução</button>
+        <button type="submit" class="btn-full" style="margin-top:20px">Confirmar Devolução</button>
     </form>
+    <?php endif; ?>
 
     <a href="../locacao/buscarLocacao.php"><button class="btn-ghost" style="margin-top:8px;width:100%">Cancelar</button></a>
 </div>
+<script>
+function recalculaDevolucao() {
+    var input = document.getElementById('devolucao_dataFim');
+    if (!input || !input.value) return;
+    var prevista = new Date('<?= substr($d['DataFimPrevista'], 0, 10) ?>T00:00:00');
+    var real = new Date(input.value + 'T00:00:00');
+    var dias = Math.max(0, Math.ceil((real - prevista) / 86400000));
+    var multa = dias * <?= json_encode((float)($d['ValorDiaria'] ?? 0)) ?> * 1.5;
+    var total = <?= json_encode((float)($d['ValorTotal'] ?? 0)) ?> + multa;
+    var fmt = function (v) { return 'R$ ' + v.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}); };
+    document.getElementById('diasMulta').textContent = dias;
+    document.getElementById('valorMulta').textContent = fmt(multa);
+    document.getElementById('linhaMulta').style.display = multa > 0 ? '' : 'none';
+    document.getElementById('valorTotalFinal').textContent = fmt(total);
+}
+</script>
 <script src="../../Senai.SistemOfACar.js/validacao.js"></script>
 </body>
 </html>

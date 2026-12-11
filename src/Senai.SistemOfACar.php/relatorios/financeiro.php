@@ -3,8 +3,11 @@ require_once "../auth.php";
 require_once "../conecta.php";
 exigirLogin('Gerente');
 
+require_once "../validacao_server.php";
 $dataInicio = $_GET['di'] ?? date('Y-m-01');
 $dataFim    = $_GET['df'] ?? date('Y-m-d');
+if (!dataValida($dataInicio)) $dataInicio = date('Y-m-01');
+if (!dataValida($dataFim))    $dataFim    = date('Y-m-d');
 
 // 1) Faturamento por período
 $stmtFat = $conexao->prepare("
@@ -13,7 +16,7 @@ $stmtFat = $conexao->prepare("
     FROM Locacao l
     LEFT JOIN CalculoAluguel ca ON ca.IdLocacao = l.IdLocacao
     WHERE l.Status = 'Finalizada'
-      AND l.DataFimReal BETWEEN ? AND ?
+      AND DATE(l.DataFimReal) BETWEEN ? AND ?
 ");
 $stmtFat->bind_param("ss", $dataInicio, $dataFim);
 $stmtFat->execute();
@@ -65,7 +68,7 @@ $baseJs  = '../../Senai.SistemOfACar.js';
 <?php require_once __DIR__ . '/../header_interno.php'; ?>
 
 <div class="container-wide">
-    <h1><span class="accent"></span>📊 Relatórios Financeiros</h1>
+    <h1><span class="accent"></span>Relatórios Financeiros</h1>
 
     <!-- Filtro de período -->
     <form method="get" class="search-bar" style="margin-bottom:20px">
@@ -75,7 +78,7 @@ $baseJs  = '../../Senai.SistemOfACar.js';
         <label style="margin:0;font-size:13px;white-space:nowrap;display:flex;align-items:center;gap:6px">
             Até: <input type="date" name="df" value="<?= htmlspecialchars($dataFim) ?>" style="width:auto">
         </label>
-        <button type="submit">🔍 Filtrar</button>
+        <button type="submit">Filtrar</button>
         <a href="<?= voltarMenu() ?>"><button type="button" class="btn-ghost">← Menu</button></a>
     </form>
 
@@ -118,7 +121,7 @@ $baseJs  = '../../Senai.SistemOfACar.js';
             <tr>
                 <td><strong><?= htmlspecialchars($p['Descricao']) ?></strong></td>
                 <td><span class="badge" style="background:<?= $p['Tipo']==='Desconto'?'var(--success-bg);color:var(--success)':'var(--warn-bg);color:var(--warn)' ?>"><?= $p['Tipo'] ?></span></td>
-                <td>R$ <?= number_format((float)$p['Valor'], 2, ',', '.') ?></td>
+                <td>R$&nbsp;<?= number_format((float)$p['Valor'], 2, ',', '.') ?></td>
                 <td><strong><?= $p['usos'] ?></strong></td>
             </tr>
             <?php endwhile; else: ?>
@@ -151,8 +154,8 @@ $baseJs  = '../../Senai.SistemOfACar.js';
                     <span class="badge badge-ativa">Em dia</span>
                     <?php endif; ?>
                 </td>
-                <td>R$ <?= number_format((float)$a['ValorPendente'], 2, ',', '.') ?></td>
-                <td><a href="../devolucao/devolucao.php?id=<?= $a['IdLocacao'] ?>" class="btn btn-sm">↩ Devolver</a></td>
+                <td>R$&nbsp;<?= number_format((float)$a['ValorPendente'], 2, ',', '.') ?></td>
+                <td><a href="../devolucao/devolucao.php?id=<?= $a['IdLocacao'] ?>" class="btn btn-sm">Devolver</a></td>
             </tr>
             <?php endwhile; else: ?>
             <tr><td colspan="8" style="text-align:center;color:var(--silver);padding:16px">Nenhuma locação em aberto.</td></tr>

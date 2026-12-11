@@ -4,10 +4,10 @@ require_once "../conecta.php";
 require_once "../validacao_server.php";
 exigirLogin('Gerente');
 
-$id       = (int)$_POST['id'];
-$nome     = trim($_POST['nome']);
-$cargo    = trim($_POST['cargo']);
-$cpf      = trim($_POST['cpf']);
+$id       = (int)($_POST['id'] ?? 0);
+$nome     = trim($_POST['nome'] ?? '');
+$cargo    = trim($_POST['cargo'] ?? '');
+$cpf      = formatarCPF($_POST['cpf'] ?? '');
 $telefone = trim($_POST['telefone'] ?? '');
 $email    = trim($_POST['email'] ?? '');
 $senha    = trim($_POST['senha'] ?? '');
@@ -32,6 +32,9 @@ if (empty($erros)) {
 
 if (!empty($erros)) redirecionarComErro("funcionarioAlterar.php?id=$id", $erros);
 
+// Se o gerente está editando a própria conta, mantém a sessão consistente
+$editandoProprio = idFuncionarioLogado($conexao) === $id;
+
 if ($senha !== '') {
     $hash = password_hash($senha, PASSWORD_DEFAULT);
     $stmt = $conexao->prepare("UPDATE Funcionario SET Nome=?, Cargo=?, CPF=?, Telefone=?, Email=?, Senha=? WHERE IdFuncionario=?");
@@ -41,6 +44,11 @@ if ($senha !== '') {
     $stmt->bind_param("sssssi", $nome, $cargo, $cpf, $telefone, $email, $id);
 }
 $stmt->execute();
+if ($editandoProprio) {
+    $_SESSION['cpf']   = $cpf;
+    $_SESSION['nome']  = $nome;
+    $_SESSION['cargo'] = $cargo;
+}
 registrarAuditoria($conexao, 'UPDATE', 'Funcionario', $id, "Alteração: $nome");
 header("Location: buscarFuncionario.php?msg=ok");
 exit();

@@ -26,8 +26,9 @@ $locacoes = $stmtL->get_result();
 <title>Veículo — System Of a Car</title>
 <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css"></head>
 <body style="padding:28px 20px">
+<?php require_once __DIR__ . '/../header_interno.php'; ?>
 <div class="container-wide">
-    <h1><span class="accent"></span>🚗 <?= htmlspecialchars($v['Marca'].' '.$v['Modelo']) ?></h1>
+    <h1><span class="accent"></span><?= htmlspecialchars($v['Marca'].' '.$v['Modelo']) ?></h1>
     <div class="info-card">
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px 24px">
             <p><strong>Placa:</strong> <?= htmlspecialchars($v['Placa']) ?></p>
@@ -42,8 +43,8 @@ $locacoes = $stmtL->get_result();
     </div>
     <div class="actions-bar" style="margin-bottom:16px">
         <?php if (isGerente()): ?>
-        <a href="veiculoAlterar.php?id=<?= $v['IdVeiculo'] ?>"><button>✏️ Editar</button></a>
-        <a href="../sinistro/cadastroSinistro.php?veiculo=<?= $v['IdVeiculo'] ?>"><button class="btn-secondary">⚠️ Registrar Sinistro</button></a>
+        <a href="veiculoAlterar.php?id=<?= $v['IdVeiculo'] ?>"><button>Editar</button></a>
+        <a href="../sinistro/cadastroSinistro.php?veiculo=<?= $v['IdVeiculo'] ?>"><button class="btn-secondary">Registrar Sinistro</button></a>
         <?php endif; ?>
         <a href="buscarVeiculo.php"><button class="btn-ghost">← Frota</button></a>
     </div>

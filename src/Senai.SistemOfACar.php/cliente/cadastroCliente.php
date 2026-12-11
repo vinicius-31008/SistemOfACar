@@ -12,14 +12,15 @@ exigirLogin();
     <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css">
 </head>
 <body class="locacao-page">
+<?php require_once __DIR__ . '/../header_interno.php'; ?>
 <div class="locacao-container">
     <h1><span class="accent"></span>Cadastrar Cliente</h1>
 
     <?php if (!empty($_GET['erro'])): ?>
-    <div class="msg-erro">❌ Erro: <?= htmlspecialchars($_GET['erro']) ?></div>
+    <div class="msg-erro">Erro: <?= htmlspecialchars($_GET['erro']) ?></div>
     <?php endif; ?>
     <?php if (!empty($_GET['msg'])): ?>
-    <div class="msg-sucesso">✅ Cliente cadastrado com sucesso!</div>
+    <div class="msg-sucesso">Cliente cadastrado com sucesso!</div>
     <?php endif; ?>
 
     <form action="inclusaoCliente.php" method="POST">
@@ -54,7 +55,7 @@ exigirLogin();
             </div>
         </div>
 
-        <button type="submit" class="btn-full" style="margin-top:20px">✅ Cadastrar Cliente</button>
+        <button type="submit" class="btn-full" style="margin-top:20px">Cadastrar Cliente</button>
     </form>
 
     <a href="<?= voltarMenu() ?>"><button class="btn-ghost" style="width:100%;margin-top:8px">← Voltar</button></a>

@@ -4,12 +4,13 @@ require_once "../conecta.php";
 require_once "../validacao_server.php";
 exigirLogin();
 
-$idCliente     = (int)$_POST['IdCliente'];
-$idFuncionario = (int)$_POST['IdFuncionario'];
-$idVeiculo     = (int)$_POST['IdVeiculo'];
-$dataInicio    = $_POST['DataInicio'];
-$dataFim       = $_POST['DataFimPrevista'];
-$valorPrevisto = (float)$_POST['ValorPrevisto'];
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { header("Location: cadastroAgendamento.php"); exit(); }
+
+$idCliente     = (int)($_POST['IdCliente'] ?? 0);
+$idFuncionario = idFuncionarioLogado($conexao);
+$idVeiculo     = (int)($_POST['IdVeiculo'] ?? 0);
+$dataInicio    = trim($_POST['DataInicio'] ?? '');
+$dataFim       = trim($_POST['DataFimPrevista'] ?? '');
 $idSeguro      = !empty($_POST['IdSeguro']) ? (int)$_POST['IdSeguro'] : null;
 $idPromocao    = !empty($_POST['IdPromocao']) ? (int)$_POST['IdPromocao'] : null;
 
@@ -17,67 +18,84 @@ $erros = [];
 
 // Regras de negócio: datas
 if ($e = validarDatasLocacao($dataInicio, $dataFim)) $erros[] = $e;
+elseif ($dataInicio < date('Y-m-d')) $erros[] = "A data de início do agendamento não pode estar no passado.";
 
 // Regras de negócio: status ativo
 if (!verificarAtivo($conexao, 'Cliente', 'IdCliente', $idCliente)) $erros[] = "Este cliente está desativado.";
 if (!verificarAtivo($conexao, 'Funcionario', 'IdFuncionario', $idFuncionario)) $erros[] = "Este funcionário está desativado.";
 
-// Veículo disponível
-$stmtCheck = $conexao->prepare("SELECT Status FROM Veiculo WHERE IdVeiculo = ? AND Status = 'Disponivel' AND Ativo = 1");
+// Veículo disponível e sem conflito de período
+$stmtCheck = $conexao->prepare("SELECT ValorDiaria FROM Veiculo WHERE IdVeiculo = ? AND Status = 'Disponivel' AND Ativo = 1");
 $stmtCheck->bind_param("i", $idVeiculo);
 $stmtCheck->execute();
-if ($stmtCheck->get_result()->num_rows === 0) $erros[] = "Veículo não está disponível.";
+$veiculo = $stmtCheck->get_result()->fetch_assoc();
+if (!$veiculo) $erros[] = "Veículo não está disponível.";
+elseif (empty($erros) && veiculoTemConflito($conexao, $idVeiculo, $dataInicio, $dataFim)) $erros[] = "Veículo já possui locação/agendamento nesse período.";
 
-if (!empty($erros)) redirecionarComErro("cadastroAgendamento.php", $erros);
-
-$diarias = max(1, (int)ceil((strtotime($dataFim) - strtotime($dataInicio)) / 86400));
-
-$stmt = $conexao->prepare("INSERT INTO Locacao (IdCliente, IdFuncionario, DataInicio, DataFimPrevista, ValorPrevisto, IdPromocao, Status) VALUES (?,?,?,?,?,?,'Agendada')");
-$stmt->bind_param("iissdi", $idCliente, $idFuncionario, $dataInicio, $dataFim, $valorPrevisto, $idPromocao);
-$stmt->execute();
-$idLocacao = $conexao->insert_id;
-
-$stmtV = $conexao->prepare("SELECT ValorDiaria FROM Veiculo WHERE IdVeiculo = ?");
-$stmtV->bind_param("i", $idVeiculo);
-$stmtV->execute();
-$valorDiaria = (float)$stmtV->get_result()->fetch_assoc()['ValorDiaria'];
-
-$stmt2 = $conexao->prepare("INSERT INTO LocacaoVeiculo (IdLocacao, IdVeiculo, ValorDiaria) VALUES (?, ?, ?)");
-$stmt2->bind_param("iid", $idLocacao, $idVeiculo, $valorDiaria);
-$stmt2->execute();
-
-$valorSeguro = 0;
+// Seguro
+$seguro = null;
 if ($idSeguro) {
-    $stmt3 = $conexao->prepare("INSERT INTO LocacaoSeguro (IdLocacao, IdSeguro) VALUES (?, ?)");
-    $stmt3->bind_param("ii", $idLocacao, $idSeguro);
-    $stmt3->execute();
     $stmtS = $conexao->prepare("SELECT ValorDiaria FROM Seguro WHERE IdSeguro = ?");
     $stmtS->bind_param("i", $idSeguro);
     $stmtS->execute();
-    $valorSeguro = (float)$stmtS->get_result()->fetch_assoc()['ValorDiaria'] * $diarias;
+    $seguro = $stmtS->get_result()->fetch_assoc();
+    if (!$seguro) $erros[] = "Seguro inválido.";
 }
 
-$valorPromo = 0;
+// Promoção (precisa estar ativa e vigente)
+$prom = null;
 if ($idPromocao) {
-    $stmtP = $conexao->prepare("SELECT Tipo, Valor FROM Promocao WHERE IdPromocao = ?");
-    $stmtP->bind_param("i", $idPromocao);
+    $hoje = date('Y-m-d');
+    $stmtP = $conexao->prepare("SELECT Tipo, Valor FROM Promocao WHERE IdPromocao = ? AND Ativa = 1 AND DataInicio <= ? AND DataFim >= ?");
+    $stmtP->bind_param("iss", $idPromocao, $hoje, $hoje);
     $stmtP->execute();
     $prom = $stmtP->get_result()->fetch_assoc();
-    $valorPromo = $prom['Tipo'] === 'Desconto' ? -(float)$prom['Valor'] : (float)$prom['Valor'];
+    if (!$prom) $erros[] = "Promoção inválida ou fora do período de vigência.";
 }
 
+if (!empty($erros)) redirecionarComErro("cadastroAgendamento.php", $erros);
+
+// Cálculo (sempre no servidor)
+$diarias      = max(1, (int)ceil((strtotime($dataFim) - strtotime($dataInicio)) / 86400));
+$valorDiaria  = (float)$veiculo['ValorDiaria'];
 $valorDiarias = $valorDiaria * $diarias;
+$valorSeguro  = $seguro ? (float)$seguro['ValorDiaria'] * $diarias : 0.0;
+$valorPromo   = $prom ? ($prom['Tipo'] === 'Desconto' ? -(float)$prom['Valor'] : (float)$prom['Valor']) : 0.0;
 $valorTotal   = max(0, $valorDiarias + $valorSeguro + $valorPromo);
-$stmt4 = $conexao->prepare("INSERT INTO CalculoAluguel (IdLocacao, Diarias, ValorDiarias, ValorSeguro, ValorPromocao, MultaAtraso, ValorTotal) VALUES (?,?,?,?,?,0,?)");
-$stmt4->bind_param("iidddd", $idLocacao, $diarias, $valorDiarias, $valorSeguro, $valorPromo, $valorTotal);
-$stmt4->execute();
 
-$numeroContrato = 'AGD-' . date('Y') . '-' . str_pad($idLocacao, 5, '0', STR_PAD_LEFT);
-$stmt5 = $conexao->prepare("INSERT INTO Contrato (IdLocacao, NumeroContrato) VALUES (?, ?)");
-$stmt5->bind_param("is", $idLocacao, $numeroContrato);
-$stmt5->execute();
+$conexao->begin_transaction();
+try {
+    $stmt = $conexao->prepare("INSERT INTO Locacao (IdCliente, IdFuncionario, DataInicio, DataFimPrevista, ValorPrevisto, IdPromocao, Status) VALUES (?,?,?,?,?,?,'Agendada')");
+    $stmt->bind_param("iissdi", $idCliente, $idFuncionario, $dataInicio, $dataFim, $valorTotal, $idPromocao);
+    $stmt->execute();
+    $idLocacao = $conexao->insert_id;
 
-registrarAuditoria($conexao, 'INSERT', 'Locacao', $idLocacao, "Agendamento. Cliente=$idCliente, Veículo=$idVeiculo");
+    $stmt2 = $conexao->prepare("INSERT INTO LocacaoVeiculo (IdLocacao, IdVeiculo, ValorDiaria) VALUES (?, ?, ?)");
+    $stmt2->bind_param("iid", $idLocacao, $idVeiculo, $valorDiaria);
+    $stmt2->execute();
+
+    if ($idSeguro) {
+        $stmt3 = $conexao->prepare("INSERT INTO LocacaoSeguro (IdLocacao, IdSeguro) VALUES (?, ?)");
+        $stmt3->bind_param("ii", $idLocacao, $idSeguro);
+        $stmt3->execute();
+    }
+
+    $stmt4 = $conexao->prepare("INSERT INTO CalculoAluguel (IdLocacao, Diarias, ValorDiarias, ValorSeguro, ValorPromocao, MultaAtraso, ValorTotal) VALUES (?,?,?,?,?,0,?)");
+    $stmt4->bind_param("iidddd", $idLocacao, $diarias, $valorDiarias, $valorSeguro, $valorPromo, $valorTotal);
+    $stmt4->execute();
+
+    $numeroContrato = 'AGD-' . date('Y') . '-' . str_pad($idLocacao, 5, '0', STR_PAD_LEFT);
+    $stmt5 = $conexao->prepare("INSERT INTO Contrato (IdLocacao, NumeroContrato) VALUES (?, ?)");
+    $stmt5->bind_param("is", $idLocacao, $numeroContrato);
+    $stmt5->execute();
+
+    $conexao->commit();
+} catch (mysqli_sql_exception $e) {
+    $conexao->rollback();
+    redirecionarComErro("cadastroAgendamento.php", ["Não foi possível registrar o agendamento: " . $e->getMessage()]);
+}
+
+registrarAuditoria($conexao, 'INSERT', 'Locacao', $idLocacao, "Agendamento. Cliente=$idCliente, Veículo=$idVeiculo, Valor=$valorTotal");
 
 header("Location: ../locacao/contrato.php?id=$idLocacao");
 exit();

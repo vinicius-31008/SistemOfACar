@@ -14,8 +14,9 @@ if (!$p) { header("Location: buscarPromocoes.php"); exit(); }
 <head><meta charset="UTF-8"><title>Promoção — System Of a Car</title>
 <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css"></head>
 <body class="locacao-page">
+<?php require_once __DIR__ . '/../header_interno.php'; ?>
 <div class="locacao-container">
-    <h1><span class="accent"></span>🏷️ Detalhes da Promoção</h1>
+    <h1><span class="accent"></span>Detalhes da Promoção</h1>
     <div class="info-card">
         <p><strong>Descrição:</strong> <?= htmlspecialchars($p['Descricao']) ?></p>
         <p><strong>Tipo:</strong> <?= $p['Tipo'] ?></p>
@@ -24,7 +25,7 @@ if (!$p) { header("Location: buscarPromocoes.php"); exit(); }
         <p><span class="badge <?= $p['Ativa'] ? 'badge-ativa' : 'badge-inativo' ?>"><?= $p['Ativa'] ? 'Ativa' : 'Inativa' ?></span></p>
     </div>
     <div class="actions-bar">
-        <a href="promocoesAlterar.php?id=<?= $p['IdPromocao'] ?>"><button>✏️ Editar</button></a>
+        <a href="promocoesAlterar.php?id=<?= $p['IdPromocao'] ?>"><button>Editar</button></a>
         <a href="buscarPromocoes.php"><button class="btn-ghost">← Voltar</button></a>
     </div>
 </div></body></html>

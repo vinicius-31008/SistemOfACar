@@ -14,8 +14,9 @@ if (!$r) { header("Location: buscarSeguro.php"); exit(); }
 <head><meta charset="UTF-8"><title>Seguro — System Of a Car</title>
 <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css"></head>
 <body class="locacao-page">
+<?php require_once __DIR__ . '/../header_interno.php'; ?>
 <div class="locacao-container">
-    <h1><span class="accent"></span>🛡️ Detalhes do Seguro</h1>
+    <h1><span class="accent"></span>Detalhes do Seguro</h1>
     <div class="info-card">
         <p><strong>Nome:</strong> <?= htmlspecialchars($r['Nome']) ?></p>
         <p><strong>Descrição:</strong> <?= htmlspecialchars($r['Descricao'] ?: '—') ?></p>

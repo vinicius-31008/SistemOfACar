@@ -1,113 +1,120 @@
 <?php
 /**
- * header_interno.php — Cabeçalho reutilizável com sino de notificações e busca global
- * Include em qualquer página interna com: require_once 'caminho/header_interno.php';
- * Antes de incluir, defina $basePhp (caminho relativo para a pasta Senai.SistemOfACar.php)
+ * header_interno.php — Barra lateral de navegação (layout da aplicação) com busca global.
+ * Inclua logo após <body> em qualquer página interna:
+ *   <?php require_once __DIR__ . '/../header_interno.php'; ?>
+ * Requer auth.php (exigirLogin) já carregado.
  */
+require_once __DIR__ . '/icones.php';
 
-if (!isset($basePhp)) $basePhp = '../../Senai.SistemOfACar.php';
-if (!isset($baseCss)) $baseCss = '../../Senai.SistemOfACar.css';
-if (!isset($baseJs))  $baseJs  = '../../Senai.SistemOfACar.js';
+$__src  = caminhoParaSrc();
+$__php  = $__src . 'Senai.SistemOfACar.php/';
+$__html = $__src . 'Senai.SistemOfACar.html/';
+$__ger  = isGerente();
+
+$__script = str_replace('\\', '/', $_SERVER['SCRIPT_FILENAME'] ?? '');
+$__pasta  = basename(dirname($__script));
+$__arq    = basename($__script);
+
+// Quantidade de locações em atraso (badge do menu)
+$__atrasos = 0;
+if (isset($conexao) && $conexao instanceof mysqli) {
+    try {
+        $__r = $conexao->query("SELECT COUNT(*) c FROM Locacao WHERE Status IN ('Ativa','Atrasada') AND DataFimPrevista < NOW()");
+        $__atrasos = (int)$__r->fetch_assoc()['c'];
+    } catch (Throwable $e) { /* não impede a página */ }
+}
+
+// [rótulo, ícone, link, ativo?, badge, só gerente?]
+$__secoes = [
+    '' => [
+        ['Painel', 'painel', $__html . ($__ger ? 'gerente/inicialGerente.php' : 'funcionario/inicialFuncionario.php'),
+            in_array($__pasta, ['gerente', 'funcionario'], true), 0, false],
+    ],
+    'Operação' => [
+        ['Nova locação', 'mais', $__php . 'locacao/cadastroLocacao.php', $__arq === 'cadastroLocacao.php', 0, false],
+        ['Locações', 'chave', $__php . 'locacao/buscarLocacao.php',
+            in_array($__arq, ['buscarLocacao.php', 'contrato.php'], true) || $__pasta === 'devolucao', 0, false],
+        ['Agendamentos', 'calendario', $__php . 'agendamento/cadastroAgendamento.php', $__pasta === 'agendamento', 0, false],
+        ['Atrasos', 'alerta', $__php . 'locacao/alertasAtraso.php', $__arq === 'alertasAtraso.php', $__atrasos, false],
+    ],
+    'Cadastros' => [
+        ['Clientes', 'clientes', $__php . 'cliente/consultaLoteClientes.php', $__pasta === 'cliente', 0, false],
+        ['Frota', 'carro', $__php . 'veiculos/buscarVeiculo.php', $__pasta === 'veiculos', 0, false],
+        ['Funcionários', 'maleta', $__php . 'funcionarios/buscarFuncionario.php', $__pasta === 'funcionarios', 0, true],
+        ['Sinistros', 'ferramenta', $__php . 'sinistro/buscarSinistro.php', $__pasta === 'sinistro', 0, false],
+    ],
+    'Gestão' => [
+        ['Relatórios', 'grafico', $__php . 'relatorios/financeiro.php', $__pasta === 'relatorios', 0, true],
+        ['Promoções', 'etiqueta', $__php . 'promocoes/buscarPromocoes.php', $__pasta === 'promocoes', 0, true],
+        ['Seguros', 'escudo', $__php . 'seguro/buscarSeguro.php', $__pasta === 'seguro', 0, true],
+    ],
+];
+
+$__nome    = $_SESSION['nome'] ?? '';
+$__partes  = preg_split('/\s+/', trim($__nome));
+$__inicias = mb_strtoupper(mb_substr($__partes[0] ?? '', 0, 1) . (count($__partes) > 1 ? mb_substr(end($__partes), 0, 1) : ''));
 ?>
-<style>
-.header-bar{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--charcoal);border-radius:var(--radius);margin-bottom:16px;position:relative;flex-wrap:wrap}
-.header-bar .brand{font-family:var(--font-cond);color:var(--white);font-size:16px;font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:6px}
-.header-bar .brand span{font-size:18px}
-.global-search{flex:1;min-width:200px;position:relative}
-.global-search input{width:100%;padding:7px 12px 7px 32px;border-radius:20px;border:1.5px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.08);color:var(--white);font-size:13px;font-family:var(--font);outline:none;transition:all .2s}
-.global-search input::placeholder{color:rgba(255,255,255,0.4)}
-.global-search input:focus{background:rgba(255,255,255,0.15);border-color:var(--red)}
-.global-search .search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.5}
-.search-results{position:absolute;top:100%;left:0;right:0;background:var(--white);border-radius:var(--radius-sm);box-shadow:var(--shadow-lg);z-index:1000;max-height:360px;overflow-y:auto;display:none;margin-top:4px}
-.search-results.active{display:block}
-.sr-group{padding:6px 0}
-.sr-group-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--silver);padding:4px 14px}
-.sr-item{display:block;padding:8px 14px;color:var(--slate);text-decoration:none;font-size:13px;transition:background .1s}
-.sr-item:hover{background:var(--red-light)}
-.sr-item strong{color:var(--charcoal)}
-.sr-empty{padding:12px 14px;color:var(--silver);font-size:13px;text-align:center}
-.notif-bell{position:relative;cursor:pointer;color:var(--white);font-size:20px;padding:4px;transition:color .2s}
-.notif-bell:hover{color:var(--red-light)}
-.notif-count{position:absolute;top:-4px;right:-6px;background:var(--red);color:var(--white);font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
-.notif-count.hidden{display:none}
-.notif-dropdown{position:absolute;top:100%;right:0;width:360px;background:var(--white);border-radius:var(--radius-sm);box-shadow:var(--shadow-lg);z-index:1000;max-height:340px;overflow-y:auto;display:none;margin-top:8px}
-.notif-dropdown.active{display:block}
-.notif-dropdown .nd-title{font-size:12px;font-weight:700;color:var(--charcoal);padding:12px 14px 6px;border-bottom:1px solid var(--border)}
-.notif-item{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);font-size:13px;gap:8px}
-.notif-item:last-child{border-bottom:none}
-.notif-item .ni-info{flex:1}
-.notif-item .ni-info strong{color:var(--charcoal);display:block;font-size:13px}
-.notif-item .ni-info small{color:var(--silver)}
-.notif-item .ni-days{background:var(--danger-bg);color:var(--danger);font-size:11px;font-weight:700;padding:3px 8px;border-radius:12px;white-space:nowrap}
-.notif-empty{padding:20px;text-align:center;color:var(--silver);font-size:13px}
-.header-user{color:rgba(255,255,255,0.6);font-size:12px;white-space:nowrap}
-</style>
+<div class="mobile-topbar no-print">
+    <button type="button" class="mobile-menu-btn" id="sidebarToggle" aria-label="Abrir menu"><?= icone('menu', 22) ?></button>
+    <span class="brand-mark"><?= icone('carro', 18) ?></span>
+    <span class="brand-text">System Of a Car</span>
+</div>
 
-<div class="header-bar no-print">
-    <div class="brand"><span>🚗</span> System Of a Car</div>
+<aside class="app-sidebar no-print" id="appSidebar">
+    <a class="sidebar-brand" href="<?= htmlspecialchars($__secoes[''][0][2]) ?>">
+        <span class="brand-mark"><?= icone('carro', 20) ?></span>
+        <span>
+            <span class="brand-text">System Of a Car</span>
+            <span class="brand-sub">Locadora de veículos</span>
+        </span>
+    </a>
 
     <div class="global-search">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="globalSearchInput" placeholder="Buscar clientes, veículos, locações..." autocomplete="off">
+        <span class="search-icon"><?= icone('busca', 16) ?></span>
+        <input type="text" id="globalSearchInput" placeholder="Buscar..." autocomplete="off" aria-label="Buscar clientes, veículos e locações">
         <div class="search-results" id="searchResults"></div>
     </div>
 
-    <div class="notif-bell" id="notifBell" title="Notificações">
-        🔔<span class="notif-count hidden" id="notifCount">0</span>
-        <div class="notif-dropdown" id="notifDropdown">
-            <div class="nd-title">⚠️ Locações em Atraso</div>
-            <div id="notifList"></div>
-        </div>
-    </div>
+    <nav class="sidebar-nav">
+        <?php foreach ($__secoes as $__titulo => $__itens):
+            $__visiveis = array_filter($__itens, fn($i) => !$i[5] || $__ger);
+            if (!$__visiveis) continue; ?>
+            <?php if ($__titulo !== ''): ?><div class="nav-section"><?= $__titulo ?></div><?php endif; ?>
+            <?php foreach ($__visiveis as [$__rot, $__ico, $__link, $__ativo, $__badge]): ?>
+            <a class="nav-item<?= $__ativo ? ' active' : '' ?>" href="<?= htmlspecialchars($__link) ?>">
+                <?= icone($__ico) ?>
+                <span><?= $__rot ?></span>
+                <?php if ($__badge > 0): ?><span class="nav-badge"><?= $__badge ?></span><?php endif; ?>
+            </a>
+            <?php endforeach; ?>
+        <?php endforeach; ?>
+    </nav>
 
-    <div class="header-user"><?= htmlspecialchars($_SESSION['nome'] ?? '') ?></div>
-</div>
+    <div class="sidebar-user">
+        <span class="avatar"><?= htmlspecialchars($__inicias) ?></span>
+        <span class="user-info">
+            <strong><?= htmlspecialchars($__nome) ?></strong>
+            <small><?= $__ger ? 'Gerente' : 'Funcionário' ?></small>
+        </span>
+        <a class="logout-btn" href="<?= htmlspecialchars($__php . 'logout.php') ?>" title="Sair do sistema"><?= icone('sair') ?></a>
+    </div>
+</aside>
+<div class="sidebar-backdrop no-print" id="sidebarBackdrop"></div>
 
 <script>
 (function(){
-    const basePhp = '<?= $basePhp ?>';
+    const basePhp = <?= json_encode(rtrim($__php, '/')) ?>;
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-    // ── Notifications ──
-    const bell = document.getElementById('notifBell');
-    const dropdown = document.getElementById('notifDropdown');
-    const countEl = document.getElementById('notifCount');
-    const listEl = document.getElementById('notifList');
+    // ── Menu mobile ──
+    const sidebar = document.getElementById('appSidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
+    const toggle = () => { sidebar.classList.toggle('open'); backdrop.classList.toggle('open'); };
+    document.getElementById('sidebarToggle').addEventListener('click', toggle);
+    backdrop.addEventListener('click', toggle);
 
-    function loadNotifs(){
-        fetch(basePhp + '/api/notificacoes.php')
-        .then(r=>r.json())
-        .then(data=>{
-            if(data.total>0){
-                countEl.textContent=data.total;
-                countEl.classList.remove('hidden');
-            } else {
-                countEl.classList.add('hidden');
-            }
-            if(data.items.length===0){
-                listEl.innerHTML='<div class="notif-empty">✅ Nenhuma locação em atraso!</div>';
-                return;
-            }
-            listEl.innerHTML=data.items.map(i=>`
-                <div class="notif-item">
-                    <div class="ni-info">
-                        <strong>${i.NomeCliente}</strong>
-                        <small>${i.Placa} ${i.Marca} ${i.Modelo} · #${i.IdLocacao}</small>
-                    </div>
-                    <span class="ni-days">${i.DiasAtraso}d</span>
-                </div>
-            `).join('');
-        }).catch(()=>{});
-    }
-    loadNotifs();
-    setInterval(loadNotifs, 60000);
-
-    bell.addEventListener('click', function(e){
-        e.stopPropagation();
-        dropdown.classList.toggle('active');
-        document.getElementById('searchResults').classList.remove('active');
-    });
-
-    // ── Global Search ──
+    // ── Busca global ──
     const searchInput = document.getElementById('globalSearchInput');
     const searchResults = document.getElementById('searchResults');
     let searchTimeout;
@@ -120,40 +127,39 @@ if (!isset($baseJs))  $baseJs  = '../../Senai.SistemOfACar.js';
             fetch(basePhp + '/api/buscaGlobal.php?q=' + encodeURIComponent(q))
             .then(r=>r.json())
             .then(data=>{
+                if(!data.clientes) return;
                 let html='';
                 if(data.clientes.length){
-                    html+='<div class="sr-group"><div class="sr-group-title">🧑 Clientes</div>';
+                    html+='<div class="sr-group"><div class="sr-group-title">Clientes</div>';
                     data.clientes.forEach(c=>{
-                        html+=`<a class="sr-item" href="${basePhp}/cliente/consultaEscolhaCliente.php?id=${c.IdCliente}"><strong>${c.Nome}</strong> — ${c.CPF}</a>`;
+                        html+=`<a class="sr-item" href="${basePhp}/cliente/consultaEscolhaCliente.php?id=${encodeURIComponent(c.IdCliente)}"><strong>${esc(c.Nome)}</strong><span>${esc(c.CPF)}</span></a>`;
                     });
                     html+='</div>';
                 }
                 if(data.veiculos.length){
-                    html+='<div class="sr-group"><div class="sr-group-title">🚗 Veículos</div>';
+                    html+='<div class="sr-group"><div class="sr-group-title">Veículos</div>';
                     data.veiculos.forEach(v=>{
-                        html+=`<a class="sr-item" href="${basePhp}/veiculos/veiculoEspecifico.php?id=${v.IdVeiculo}"><strong>${v.Placa}</strong> — ${v.Marca} ${v.Modelo} <span class="badge badge-${v.Status.toLowerCase()}" style="font-size:10px;margin-left:4px">${v.Status}</span></a>`;
+                        html+=`<a class="sr-item" href="${basePhp}/veiculos/veiculoEspecifico.php?id=${encodeURIComponent(v.IdVeiculo)}"><strong>${esc(v.Placa)}</strong><span>${esc(v.Marca)} ${esc(v.Modelo)}</span><span class="badge badge-${esc(v.Status.toLowerCase())}">${esc(v.Status)}</span></a>`;
                     });
                     html+='</div>';
                 }
                 if(data.locacoes.length){
-                    html+='<div class="sr-group"><div class="sr-group-title">📋 Locações</div>';
+                    html+='<div class="sr-group"><div class="sr-group-title">Locações</div>';
                     data.locacoes.forEach(l=>{
-                        html+=`<a class="sr-item" href="${basePhp}/locacao/contrato.php?id=${l.IdLocacao}">#${l.IdLocacao} — ${l.NomeCliente} / ${l.Placa} <span class="status-${l.Status.toLowerCase()}" style="font-size:10px;margin-left:4px">${l.Status}</span></a>`;
+                        html+=`<a class="sr-item" href="${basePhp}/locacao/contrato.php?id=${encodeURIComponent(l.IdLocacao)}"><strong>#${esc(l.IdLocacao)}</strong><span>${esc(l.NomeCliente)} · ${esc(l.Placa)}</span><span class="status-${esc(l.Status.toLowerCase())}">${esc(l.Status)}</span></a>`;
                     });
                     html+='</div>';
                 }
-                if(!html) html='<div class="sr-empty">Nenhum resultado para "'+q+'"</div>';
+                if(!html) html='<div class="sr-empty">Nenhum resultado para "'+esc(q)+'"</div>';
                 searchResults.innerHTML=html;
                 searchResults.classList.add('active');
-                dropdown.classList.remove('active');
             }).catch(()=>{});
-        }, 300);
+        }, 250);
     });
 
-    // Close dropdowns on outside click
     document.addEventListener('click', function(e){
-        if(!bell.contains(e.target)) dropdown.classList.remove('active');
         if(!searchInput.parentNode.contains(e.target)) searchResults.classList.remove('active');
     });
+    searchInput.addEventListener('keydown', e => { if(e.key==='Escape'){ searchResults.classList.remove('active'); searchInput.blur(); } });
 })();
 </script>

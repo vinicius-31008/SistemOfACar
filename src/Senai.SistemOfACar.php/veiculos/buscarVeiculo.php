@@ -23,16 +23,18 @@ if ($busca !== '') {
     <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css">
 </head>
 <body style="padding:28px 20px">
+<?php require_once __DIR__ . '/../header_interno.php'; ?>
 <div class="container-wide">
-    <?php if (!empty($_GET['msg'])): ?><div class="msg-sucesso">✅ Operação realizada com sucesso.</div><?php endif; ?>
+    <?php if (!empty($_GET['msg'])): ?><div class="msg-sucesso">Operação realizada com sucesso.</div><?php endif; ?>
+    <?php if (!empty($_GET['erro'])): ?><div class="msg-erro"><?= htmlspecialchars($_GET['erro']) ?></div><?php endif; ?>
     <h1><span class="accent"></span>Frota de Veículos</h1>
     <div class="search-bar">
         <form method="get" style="display:contents">
             <input type="text" name="busca" placeholder="Buscar por placa, marca, modelo ou cor..." value="<?= htmlspecialchars($busca) ?>">
-            <button type="submit">🔍 Buscar</button>
+            <button type="submit">Buscar</button>
         </form>
         <?php if (isGerente()): ?>
-        <a href="cadastroVeiculo.php"><button class="btn-secondary">➕ Novo Veículo</button></a>
+        <a href="cadastroVeiculo.php"><button class="btn-secondary">Novo Veículo</button></a>
         <?php endif; ?>
         <a href="<?= voltarMenu() ?>"><button class="btn-ghost">← Menu</button></a>
     </div>
@@ -56,7 +58,7 @@ if ($busca !== '') {
                 <td><?= $r['Ano'] ?></td>
                 <td><?= htmlspecialchars($r['Cor']) ?></td>
                 <td><?= htmlspecialchars($r['Categoria'] ?: '—') ?></td>
-                <td>R$ <?= number_format($r['ValorDiaria'], 2, ',', '.') ?></td>
+                <td>R$&nbsp;<?= number_format($r['ValorDiaria'], 2, ',', '.') ?></td>
                 <td><span class="badge <?= $statusClass ?>"><?= $r['Status'] ?></span>
                     <?php if (!$r['Ativo']): ?><span class="badge badge-inativo">Inativo</span><?php endif; ?>
                 </td>

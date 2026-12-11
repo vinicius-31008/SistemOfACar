@@ -66,8 +66,7 @@ function validarEmail(string $email): ?string {
  * Valida data de nascimento: data real, não futuro, não mais de 120 anos
  */
 function validarDataNascimento(string $data): ?string {
-    $timestamp = strtotime($data);
-    if ($timestamp === false) return "Data de nascimento inválida.";
+    if (!dataValida($data)) return "Data de nascimento inválida.";
     $dataNasc = new DateTime($data);
     $hoje = new DateTime();
     if ($dataNasc > $hoje) return "Data de nascimento não pode ser no futuro.";
@@ -89,6 +88,7 @@ function validarValorPositivo($valor, string $campo = 'Valor'): ?string {
  * Valida datas de locação: fim > início, máximo de 365 dias
  */
 function validarDatasLocacao(string $inicio, string $fim): ?string {
+    if (!dataValida($inicio) || !dataValida($fim)) return "Datas inválidas.";
     $tsInicio = strtotime($inicio);
     $tsFim = strtotime($fim);
     if ($tsInicio === false || $tsFim === false) return "Datas inválidas.";
@@ -115,6 +115,86 @@ function verificarAtivo(mysqli $conexao, string $tabela, string $colunaId, int $
  */
 function redirecionarComErro(string $url, array $erros): void {
     $msg = implode(' | ', $erros);
-    header("Location: $url?erro=" . urlencode($msg));
+    $sep = strpos($url, '?') === false ? '?' : '&';
+    header("Location: {$url}{$sep}erro=" . urlencode($msg));
     exit();
+}
+
+/**
+ * Normaliza CPF para o formato 000.000.000-00 (evita duplicidade entre
+ * "52998224725" e "529.982.247-25").
+ */
+function formatarCPF(string $cpf): string {
+    $d = preg_replace('/\D/', '', $cpf);
+    if (strlen($d) !== 11) return trim($cpf);
+    return substr($d, 0, 3) . '.' . substr($d, 3, 3) . '.' . substr($d, 6, 3) . '-' . substr($d, 9, 2);
+}
+
+/**
+ * Valida data no formato AAAA-MM-DD.
+ */
+function dataValida(string $data): bool {
+    $d = DateTime::createFromFormat('Y-m-d', $data);
+    return $d && $d->format('Y-m-d') === $data;
+}
+
+/**
+ * Verifica se o veículo já tem locação ativa/atrasada/agendada que se sobreponha ao período.
+ */
+function veiculoTemConflito(mysqli $conexao, int $idVeiculo, string $inicio, string $fim): bool {
+    $stmt = $conexao->prepare("
+        SELECT COUNT(*) AS total
+        FROM LocacaoVeiculo lv
+        JOIN Locacao l ON l.IdLocacao = lv.IdLocacao
+        WHERE lv.IdVeiculo = ?
+          AND l.Status IN ('Ativa','Atrasada','Agendada')
+          AND l.DataInicio < ? AND l.DataFimPrevista > ?
+    ");
+    $stmt->bind_param("iss", $idVeiculo, $fim, $inicio);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+    return (int)$row['total'] > 0;
+}
+
+/**
+ * Busca o IdFuncionario do usuário logado (a partir do CPF da sessão).
+ */
+function idFuncionarioLogado(mysqli $conexao): int {
+    if (!isset($_SESSION['cpf'])) return 0;
+    $stmt = $conexao->prepare("SELECT IdFuncionario FROM Funcionario WHERE CPF = ?");
+    $stmt->bind_param("s", $_SESSION['cpf']);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+    return $row ? (int)$row['IdFuncionario'] : 0;
+}
+
+/**
+ * Atualiza automaticamente o status das locações:
+ *  - Agendada cuja data de início chegou -> Ativa (veículo passa a Alugado)
+ *  - Ativa com devolução vencida -> Atrasada (gera alerta)
+ */
+function atualizarStatusLocacoes(mysqli $conexao): void {
+    // Agendamentos que começaram
+    $agendadas = $conexao->query("
+        SELECT l.IdLocacao, lv.IdVeiculo
+        FROM Locacao l
+        JOIN LocacaoVeiculo lv ON lv.IdLocacao = l.IdLocacao
+        JOIN Veiculo v ON v.IdVeiculo = lv.IdVeiculo
+        WHERE l.Status = 'Agendada' AND l.DataInicio <= NOW() AND v.Status = 'Disponivel'
+    ");
+    while ($a = $agendadas->fetch_assoc()) {
+        $conexao->query("UPDATE Locacao SET Status = 'Ativa' WHERE IdLocacao = " . (int)$a['IdLocacao']);
+        $conexao->query("UPDATE Veiculo SET Status = 'Alugado' WHERE IdVeiculo = " . (int)$a['IdVeiculo']);
+    }
+
+    // Atrasos
+    $conexao->query("
+        INSERT INTO AlertaAtraso (IdLocacao)
+        SELECT l.IdLocacao FROM Locacao l
+        WHERE l.Status IN ('Ativa','Atrasada') AND l.DataFimPrevista < NOW()
+          AND NOT EXISTS (SELECT 1 FROM AlertaAtraso a WHERE a.IdLocacao = l.IdLocacao)
+    ");
+    $conexao->query("UPDATE Locacao SET Status = 'Atrasada' WHERE Status = 'Ativa' AND DataFimPrevista < NOW()");
 }

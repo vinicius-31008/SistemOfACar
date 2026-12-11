@@ -30,11 +30,12 @@ $query = $conexao->query("
     <link rel="stylesheet" href="../../Senai.SistemOfACar.css/style.css">
 </head>
 <body style="padding:28px 20px">
+<?php require_once __DIR__ . '/../header_interno.php'; ?>
 <div class="container-wide">
-    <h1><span class="accent"></span>⚠️ Alertas de Atraso</h1>
+    <h1><span class="accent"></span>Alertas de Atraso</h1>
 
     <?php if ($query && $query->num_rows > 0): ?>
-    <div class="alerta-banner">⚠️ <?= $query->num_rows ?> locação(ões) com devolução em atraso.</div>
+    <div class="alerta-banner"><?= $query->num_rows ?> locação(ões) com devolução em atraso.</div>
     <div class="tabela-wrap">
         <table>
             <thead>
@@ -59,9 +60,9 @@ $query = $conexao->query("
                 <td><?= htmlspecialchars($r['Placa'].' '.$r['Marca'].' '.$r['Modelo']) ?></td>
                 <td><?= date('d/m/Y', strtotime($r['DataFimPrevista'])) ?></td>
                 <td class="multa"><?= $dias ?> dia(s)</td>
-                <td class="multa">R$ <?= number_format($multa, 2, ',', '.') ?></td>
+                <td class="multa">R$&nbsp;<?= number_format($multa, 2, ',', '.') ?></td>
                 <td>
-                    <a href="../devolucao/devolucao.php?id=<?= $r['IdLocacao'] ?>" class="btn btn-sm">↩ Devolver</a>
+                    <a href="../devolucao/devolucao.php?id=<?= $r['IdLocacao'] ?>" class="btn btn-sm">Devolver</a>
                 </td>
             </tr>
             <?php endwhile; ?>
@@ -69,7 +70,7 @@ $query = $conexao->query("
         </table>
     </div>
     <?php else: ?>
-    <div class="msg-sucesso">✅ Nenhuma locação em atraso no momento. Tudo em ordem!</div>
+    <div class="msg-sucesso">Nenhuma locação em atraso no momento. Tudo em ordem!</div>
     <?php endif; ?>
 
     <div class="actions-bar" style="margin-top:16px">
